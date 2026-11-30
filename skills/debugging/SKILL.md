@@ -39,7 +39,7 @@ Sửa bug mò mẫm không có bằng chứng, làm gãy các tính năng cũ (r
 *   **Bad (Sửa code chay không test, sửa lan man gây lỗi hồi quy):**
     Sửa trực tiếp hàm logic, đoán do biến Null rồi deploy thử lên staging kiểm tra.
 *   **Good (Prove-It Pattern):**
-    1. Viết test case `testUserTrophyNull()` -> Run -> **FAIL**.
+    1. Viết test case `testUserProfileNull()` -> Run -> **FAIL**.
     2. Sửa đúng dòng NPE trong class cần fix.
     3. Run test case -> **PASS**. Run full test suite -> **PASS**.
 

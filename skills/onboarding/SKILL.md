@@ -28,7 +28,7 @@ Tự động hóa hoàn toàn quy trình onboarding của lập trình viên và
     *   **Bắt buộc phỏng vấn lập trình viên (Interactive Questions):** Agent dừng lại và hỏi người dùng 3 câu hỏi nhanh dưới đây để chốt cấu hình chính xác:
         1. *"Vai trò mặc định của bạn trong dự án này là gì? (Dev / Tester / TechLead)?"*
         2. *"Công cụ chạy QC tự động của dự án là gì? (Playwright / Cypress / Postman / Selenium)?"*
-        3. *"Các phân vùng domain nghiệp vụ chính bạn đang phụ trách trong dự án này là gì (ví dụ: lms, teacher, products)?"*
+        3. *"Các phân vùng domain nghiệp vụ chính bạn đang phụ trách trong dự án này là gì (ví dụ: order, payment, user)?"*
     *   Nhận phản hồi từ người dùng và điền chính xác các giá trị này vào `default_role`, `qc_stack`, và `domains` của file `project-context.yaml`.
 3.  **Chuẩn bị Rules Stack:**
     *   Kiểm tra thư mục `rules/{stack}/` xem đã có file `architecture.mdc` chưa.

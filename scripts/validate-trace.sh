@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Validate @trace.implements / @trace.verifies against BDD specs.
-# Usage: ./scripts/validate-trace.sh [--uc UC-LMS-001] [root-dir]
+# Usage: ./scripts/validate-trace.sh [--uc UC-ORD-001] [root-dir]
 # Exit 0 = no GAP blockers; Exit 1 = GAP found; Exit 2 = config error.
 set -euo pipefail
 

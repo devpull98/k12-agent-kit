@@ -21,7 +21,7 @@ Giảm rework downstream bằng cách chốt các điểm mơ hồ **trước** 
    1. Functional scope & hành vi (in/out of scope, user role)
    2. Domain & data model (entity, quan hệ, vòng đời trạng thái, quy mô dữ liệu)
    3. Interaction & UX (luồng chính, trạng thái lỗi/rỗng/loading)
-   4. Non-functional (performance số cụ thể, security/privacy — FERPA/GDPR với dữ liệu học sinh, observability)
+   4. Non-functional (performance số cụ thể, security/privacy — quy định dữ liệu cá nhân áp dụng cho domain (GDPR/PDPA/FERPA…), observability)
    5. Integration & dependency ngoài (API/service, failure mode)
    6. Edge case & xử lý lỗi (concurrency, giới hạn, rate limit)
    7. Constraint & trade-off (kỹ thuật, deadline, phương án đã loại)

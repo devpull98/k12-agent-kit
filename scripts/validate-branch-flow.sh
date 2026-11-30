@@ -38,13 +38,26 @@ TARGET="${GITHUB_BASE_REF:-}"
 FAIL=0
 
 # ── 1. Nhánh chứa commit riêng của test ─────────────────────────────────────
-# Commit "riêng của test" = first-parent history của test chưa có trên master
-# (merge commit của PR vào test, back-merge). Nhánh tạo từ master không bao giờ chứa chúng.
+# Commit "riêng của test" = commit trên first-parent của test chưa có trên master
+# (merge commit của PR vào test, back-merge, commit squash). Nhánh tạo từ master không chứa chúng.
+# Riêng khi HEAD trùng đúng tip của test thì chỉ tính merge commit — để feature mà test
+# lỡ fast-forward tới không bị chặn.
+# shortcut: feature đó commit thêm (hoặc chạy trên CI, nơi HEAD là merge ref của PR) vẫn bị FAIL nhầm;
+#   chấp nhận vì fast-forward vào test đã bị branch protection + git-guard chặn. Gặp thật → merge --no-ff lại test.
 if [[ "$BRANCH" == "$INT" || "$BRANCH" == temp/* || "$TARGET" == "$INT" ]]; then
   echo "  SKIP check 1: '$BRANCH'${TARGET:+ → $TARGET} được phép chứa $INT"
 else
+  int_only=$(
+    {
+      git rev-list --first-parent --merges "$INT_REF" "^$PROD_REF"
+      # Nếu test có commit thường (squash/direct) trên first-parent và HEAD không phải chính tip đó
+      if [[ "$(git rev-parse HEAD)" != "$(git rev-parse "$INT_REF")" ]]; then
+        git rev-list --first-parent --no-merges "$INT_REF" "^$PROD_REF"
+      fi
+    } | sort -u
+  )
   leaked=$(comm -12 \
-    <(git rev-list --first-parent "$INT_REF" "^$PROD_REF" | sort) \
+    <(printf '%s\n' "$int_only" | sed '/^$/d') \
     <(git rev-list HEAD "^$PROD_REF" | sort) | sed -n 1,5p)
   if [[ -n "$leaked" ]]; then
     echo "  FAIL: '$BRANCH' chứa commit của nhánh $INT (tạo từ $INT hoặc đã merge $INT vào):"

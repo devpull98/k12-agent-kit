@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# PreToolUse hook (Bash|PowerShell): chặn lệnh git/gh sai branch flow TRƯỚC khi agent chạy.
+# Quy ước: rules/_global/git-safety.mdc · Thủ tục: skills/git-workflow.
+# Exit 2 + stderr = chặn, lý do được trả lại cho agent để tự sửa. Exit 0 = cho chạy.
+# User tắt tạm (không phải agent): đặt env GIT_GUARD=off trong settings của Claude Code.
+# shortcut: tách token theo khoảng trắng, không hiểu quote/biến shell và `cd` trong lệnh —
+#   đủ cho lệnh git agent thường gõ; gate cứng cuối cùng vẫn là CI + branch protection.
+set -uo pipefail
+
+[[ "${GIT_GUARD:-}" == "off" ]] && exit 0
+
+RAW="$(cat)"
+if command -v jq >/dev/null 2>&1; then
+  CMD=$(printf '%s' "$RAW" | jq -r '.tool_input.command // empty' 2>/dev/null)
+else
+  CMD=$(printf '%s' "$RAW" | sed -n 's/.*"command"[[:space:]]*:[[:space:]]*"\(\([^"\\]\|\\.\)*\)".*/\1/p' | head -1 | sed 's/\\n/\n/g; s/\\"/"/g')
+fi
+[[ "$CMD" =~ (^|[^[:alnum:]_-])(git|gh)[[:space:]] ]] || exit 0
+
+PROJ="${CLAUDE_PROJECT_DIR:-$PWD}"
+cfg() {
+  local v=""
+  [[ -f "$PROJ/project-context.yaml" ]] && v=$(grep -E "^[[:space:]]+$1:" "$PROJ/project-context.yaml" | head -1 | sed -E "s/^[^:]+:[[:space:]]*//; s/[[:space:]]*#.*//; s/[\"']//g" | tr -d '\r')
+  echo "${v:-$2}"
+}
+PROD=$(cfg production_branch master)
+INT=$(cfg integration_branch test)
+CUR=$(git -C "$PROJ" symbolic-ref --short -q HEAD 2>/dev/null || true)
+
+is_protected() { [[ "$1" == "$PROD" || "$1" == "$INT" || "$1" == main || "$1" == master ]]; }
+is_int() { local r="${1#refs/heads/}"; [[ "$r" == "$INT" || "$r" == */"$INT" ]]; }
+
+block() {
+  {
+    echo "⛔ git-guard: $1"
+    echo "   Sửa: $2"
+    echo "   Quy ước: rules/_global/git-safety.mdc · Thủ tục: skill git-workflow."
+    echo "   Thật sự cần ngoại lệ → dừng lại, hỏi user (agent không tự bỏ qua guard)."
+  } >&2
+  exit 2
+}
+
+# Tách lệnh ghép thành từng đoạn (&&, ||, ;, |, xuống dòng)
+while IFS= read -r seg; do
+  read -ra T <<<"$seg"
+  # bỏ tiền tố VAR=x và tìm git/gh
+  i=0; while [[ $i -lt ${#T[@]} && "${T[$i]}" == *=* ]]; do i=$((i+1)); done
+  tool="${T[$i]:-}"; [[ "$tool" == git || "$tool" == gh ]] || continue
+  i=$((i+1))
+  # bỏ global option của git: -C <dir>, -c <k=v>, --no-pager…
+  while [[ "$tool" == git && "${T[$i]:-}" == -* ]]; do
+    [[ "${T[$i]}" == -C || "${T[$i]}" == -c ]] && i=$((i+1)); i=$((i+1))
+  done
+  sub="${T[$i]:-}"; args=("${T[@]:$((i+1))}")
+  pos=(); flags=" "
+  for a in "${args[@]}"; do if [[ "$a" == -* ]]; then flags+="$a "; else pos+=("$a"); fi; done
+
+  if [[ "$tool" == gh ]]; then
+    [[ "$sub" == pr && "${args[0]:-}" == merge ]] && \
+      block "agent không tự merge PR." "Báo user review và merge PR trên GitHub."
+    if [[ "$sub" == pr && "${args[0]:-}" == create ]]; then
+      base=""; head="$CUR"
+      for ((k=0; k<${#args[@]}; k++)); do
+        case "${args[$k]}" in
+          --base|-B) base="${args[$((k+1))]:-}";; --base=*) base="${args[$k]#--base=}";;
+          --head|-H) head="${args[$((k+1))]:-}";; --head=*) head="${args[$k]#--head=}";;
+        esac
+      done
+      [[ -z "$base" ]] && block "gh pr create thiếu --base (mặc định thường là $PROD)." \
+        "Ghi rõ: --base $INT (QC) hoặc --base release/vX.Y.Z; chỉ release/*, hotfix/* mới --base $PROD."
+      if [[ "$base" == "$PROD" && ! "$head" =~ ^(release|hotfix)/ ]]; then
+        block "PR vào $PROD chỉ được từ release/* hoặc hotfix/* (đang là '$head')." \
+              "PR feature vào $INT để QC; lên $PROD qua release/* (git-workflow C)."
+      fi
+    fi
+    continue
+  fi
+
+  case "$sub" in
+    commit)
+      [[ "$flags" == *" --no-verify "* || "$flags" == *" -n "* ]] && \
+        block "cấm bỏ hook bằng --no-verify." "Sửa lỗi hook báo thay vì bỏ qua."
+      is_protected "$CUR" && \
+        block "cấm commit trực tiếp lên '$CUR'." "git switch -c feature/<KEY>-<desc> origin/$PROD rồi commit ở đó."
+      ;;
+    merge|rebase|pull)
+      if [[ "$CUR" != temp/* && "$CUR" != "$INT" ]]; then
+        for p in "${pos[@]}"; do
+          is_int "$p" && block "cấm $sub '$p' vào '${CUR:-HEAD}' — $INT là nhánh nháp, code chưa duyệt sẽ theo lên $PROD." \
+            "Conflict với $INT → git switch -c temp/<KEY>-to-test rồi merge $INT ở nhánh temp (git-workflow B)."
+        done
+      fi
+      ;;
+    checkout|switch|branch)
+      new=0
+      [[ "$sub" == checkout && "$flags" =~ \ -[bB]\  ]] && new=1
+      [[ "$sub" == switch && "$flags" =~ \ (-[cC]|--create|--force-create)\  ]] && new=1
+      [[ "$sub" == branch && ${#pos[@]} -ge 1 && ! "$flags" =~ \ (-[dDmM]|--delete|--move|--list|-a|-r)\  ]] && new=1
+      if [[ $new -eq 1 ]]; then
+        target_branch="${pos[0]:-}"
+        start="${pos[1]:-$CUR}"
+        if is_int "$start" && [[ "$target_branch" != temp/* ]]; then
+          block "cấm tạo nhánh '$target_branch' từ '$start'." "git switch -c ${target_branch:-feature/<KEY>-<desc>} origin/$PROD"
+        fi
+      fi
+      ;;
+    push)
+      [[ "$flags" == *" --no-verify "* ]] && block "cấm bỏ hook bằng --no-verify." "Sửa lỗi hook báo thay vì bỏ qua."
+      force=0; [[ "$flags" =~ \ (-f|--force|--force-with-lease(=[^ ]*)?|--mirror)\  ]] && force=1
+      refs=("${pos[@]:1}"); [[ ${#refs[@]} -eq 0 ]] && refs=("$CUR")
+      for r in "${refs[@]}"; do
+        [[ "$r" == +* ]] && force=1
+        dst="${r#+}"; dst="${dst##*:}"; dst="${dst#refs/heads/}"
+        [[ "$dst" == HEAD ]] && dst="$CUR"
+        is_protected "$dst" && block "cấm push trực tiếp lên '$dst'." "Push nhánh của bạn rồi mở PR (gh pr create)."
+        [[ $force -eq 1 && "$dst" == release/* ]] && block "cấm force push lên '$dst' (nhánh chung)." "Thêm commit mới thay vì viết lại lịch sử."
+      done
+      ;;
+    reset)
+      if [[ "$flags" == *" --hard "* ]] && is_protected "$CUR" && [[ "${pos[0]:-}" != "origin/$CUR" ]]; then
+        block "cấm reset --hard trên '$CUR' (trừ về origin/$CUR để bỏ commit local lỡ tay)." "Dùng git revert trên nhánh hotfix/*."
+      fi
+      ;;
+  esac
+done < <(printf '%s\n' "$CMD" | sed -E 's/(&&|\|\||;|\|)/\n/g')
+
+exit 0

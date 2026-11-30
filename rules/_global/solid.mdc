@@ -42,5 +42,5 @@ Ràng buộc SOLID khi viết/sửa production code. Layered architecture (`{sta
 | Test không viết được nếu không spin DB | D | Inject port, fake in-memory |
 
 # Examples
-- Use case `CreateAssignment` gọi `AssignmentRepository` (port), `Clock`, `IdGenerator` — không gọi Sequelize/JPA trực tiếp.
+- Use case `PlaceOrder` gọi `OrderRepository` (port), `Clock`, `IdGenerator` — không gọi Sequelize/JPA trực tiếp.
 - `DueDatePolicy` riêng, không nhét rule ngày vào controller.

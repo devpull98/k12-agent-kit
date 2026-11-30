@@ -16,14 +16,20 @@ fi
 
 echo "=== Git Pre-Commit Check ==="
 
-# 1. Chốt chặn bảo vệ nhánh: Cấm commit trực tiếp lên master, main, test
+# 1. Chốt chặn bảo vệ nhánh: Cấm commit trực tiếp lên master, main, test (và nhánh cấu hình trong project-context.yaml)
+cfg() {
+  local v=""
+  [[ -f project-context.yaml ]] && v=$(grep -E "^[[:space:]]+$1:" project-context.yaml | head -1 | sed -E "s/^[^:]+:[[:space:]]*//; s/[[:space:]]*#.*//; s/[\"']//g" | tr -d '\r')
+  echo "${v:-$2}"
+}
+PROD_BRANCH=$(cfg production_branch master)
+INT_BRANCH=$(cfg integration_branch test)
 BRANCH_NAME=$(git symbolic-ref --short HEAD 2>/dev/null || echo "")
-PROTECTED_BRANCHES="^(master|main|test)$"
 
-if [[ "$BRANCH_NAME" =~ $PROTECTED_BRANCHES ]]; then
+if [[ "$BRANCH_NAME" == "master" || "$BRANCH_NAME" == "main" || "$BRANCH_NAME" == "test" || "$BRANCH_NAME" == "$PROD_BRANCH" || "$BRANCH_NAME" == "$INT_BRANCH" ]]; then
   echo "❌ ERROR: CẤM COMMIT TRỰC TIẾP LÊN NHÁNH BẢO VỆ ($BRANCH_NAME)!"
   echo "   Quy trình bắt buộc:"
-  echo "   1. Checkout sang nhánh tính năng mới (ví dụ: git checkout -b feature/UC-ID)"
+  echo "   1. Tạo nhánh mới từ $PROD_BRANCH (ví dụ: git switch -c feature/PROJ-1-desc origin/$PROD_BRANCH)"
   echo "   2. Thực hiện code và commit trên nhánh tính năng đó."
   echo "   3. Tạo Pull Request (PR) để kiểm duyệt trước khi merge vào $BRANCH_NAME."
   exit 1

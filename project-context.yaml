@@ -10,16 +10,15 @@ default_role: ""            # Dev | Tester | TechLead | "" (auto-detect)
 test_runner: ""             # junit5 | phpunit | jest | vitest | pytest | go-test — để trống = suy từ stack
 
 # --- TÙY CHỌN: Domain routing ---
-domains:
-  - lms
-  - club
-  - teacher
-  - products
+# Điền domain nghiệp vụ của project (dùng cho UC-ID/route). Ví dụ:
+domains: []
+#   - order
+#   - payment
 
 # --- TÙY CHỌN: Module → domain mapping (polyglot/monorepo — mở rộng sau) ---
 # modules:
-#   lms-api: { stack: spring, domain: lms }
-#   k12-product-api: { stack: nodejs, domain: products }
+#   order-api: { stack: spring, domain: order }
+#   payment-api: { stack: nodejs, domain: payment }
 
 # --- Git branch flow (rules/_global/git-safety.mdc, scripts/validate-branch-flow.sh) ---
 git:

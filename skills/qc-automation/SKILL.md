@@ -41,7 +41,7 @@ Chạy pipeline QC độc lập với dev — từ BDD spec đến automated tes
   - Setup / arrange
   - Action / act
   - Assertions / assert — bao gồm cả negative cases
-- Đăng ký test method vừa viết vào file trace TSV (cột `verifies_tag`) dưới định dạng `<đường_dẫn_test_file>::<tên_test_method>` (ví dụ: `tests/Assignment.test.ts::should_create_assignment`).
+- Đăng ký test method vừa viết vào file trace TSV (cột `verifies_tag`) dưới định dạng `<đường_dẫn_test_file>::<tên_test_method>` (ví dụ: `tests/Order.test.ts::should_place_order`).
 
 ## Bước 4 — QC Review
 - Tự review test design trước khi viết code:

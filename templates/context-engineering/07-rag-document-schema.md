@@ -19,10 +19,10 @@ Không áp dụng cho: real-time tool call, web search.
 
 ```yaml
 # Metadata gắn vào mỗi document trước khi chunk
-document_id: "<type>/<domain>/<slug>"   # ví dụ: spec/lms/UC-LMS-001
+document_id: "<type>/<domain>/<slug>"   # ví dụ: spec/order/UC-ORD-001
 title: "<tiêu đề đầy đủ>"
 doc_type: spec | bdd | tech-design | runbook | adr | api-contract | wiki
-domain: lms | club | teacher | products | global
+domain: <domain trong project-context.yaml> | global
 stack: spring | laravel | golang | nodejs | all
 audience: dev | tester | techlead | all
 version: "1.0"
@@ -31,7 +31,7 @@ status: draft | approved | deprecated
 tags:
   - <tag-1>
   - <tag-2>
-source_path: "docs/specs/bdd/UC-LMS-001.feature"
+source_path: "docs/specs/bdd/UC-ORD-001.feature"
 ```
 
 ---
@@ -73,16 +73,16 @@ tags: ~
 ## Template: BDD Scenario Chunk
 
 ```markdown
-<!-- chunk_id: spec/lms/UC-LMS-001#SC1 -->
-<!-- doc_type: bdd | domain: lms | status: approved -->
+<!-- chunk_id: spec/order/UC-ORD-001#SC1 -->
+<!-- doc_type: bdd | domain: order | status: approved -->
 
-**Use Case:** UC-LMS-001 — Học sinh xem điểm
-**Scenario:** SC1 — Happy path: điểm hiển thị đúng
+**Use Case:** UC-ORD-001 — Khách hàng xem lịch sử đơn hàng
+**Scenario:** SC1 — Happy path: lịch sử hiển thị đúng
 
-Given học sinh đã đăng nhập
-When học sinh mở trang điểm của môn Toán
-Then hiển thị điểm số và nhận xét của giáo viên
-And điểm được ghi audit log với timestamp
+Given khách hàng đã đăng nhập
+When khách hàng mở trang lịch sử đơn hàng
+Then hiển thị danh sách đơn kèm trạng thái và tổng tiền
+And lượt xem được ghi audit log với timestamp
 ```
 
 ---
@@ -90,19 +90,19 @@ And điểm được ghi audit log với timestamp
 ## Template: Tech Design Component Chunk
 
 ```markdown
-<!-- chunk_id: spec/lms/UC-LMS-001-tech-design#grade-service -->
-<!-- doc_type: tech-design | domain: lms | stack: spring | status: approved -->
+<!-- chunk_id: spec/order/UC-ORD-001-tech-design#order-history-service -->
+<!-- doc_type: tech-design | domain: order | stack: spring | status: approved -->
 
-**Component:** GradeService
+**Component:** OrderHistoryService
 **Layer:** Application / Use Case
-**Responsibility:** Fetch và format điểm học sinh, enforce FERPA access check
+**Responsibility:** Fetch và format lịch sử đơn hàng, enforce quyền truy cập dữ liệu cá nhân
 
-**Input:** studentId (UUID), subjectId (UUID), requesterId (UUID)
-**Output:** GradeDTO { score, comment, gradedAt, auditLogId }
-**Throws:** AccessDeniedException nếu requester không có quyền xem điểm student này
+**Input:** customerId (UUID), requesterId (UUID)
+**Output:** OrderHistoryDTO { orders[], total, auditLogId }
+**Throws:** AccessDeniedException nếu requester không có quyền xem dữ liệu của customer này
 
 **Dependencies:**
-- GradeRepository (Infrastructure)
+- OrderRepository (Infrastructure)
 - AuditLogService (Infrastructure)
 - PermissionGateway (Port)
 ```

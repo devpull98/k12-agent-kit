@@ -45,7 +45,7 @@ not_exploring: <Ý tưởng đã loại, không cần khám phá lại>
 ```yaml
 feature_name: <tên tính năng>
 objective: <Tại sao làm — business value, không phải mô tả kỹ thuật>
-user_type: <Ai dùng — student | teacher | admin | ...>
+user_type: <Ai dùng — customer | staff | admin | ...>
 acceptance_criteria_draft: |
   - <tiêu chí 1 — đo được>
   - <tiêu chí 2>
@@ -128,7 +128,7 @@ existing_test_plan: docs/test-plans/<UC-ID>-test-plan.md   # nếu có
 
 ```yaml
 what_ships: <tên feature / fix>
-uc_ids: [UC-LMS-001, UC-LMS-002]
+uc_ids: [UC-ORD-001, UC-ORD-002]
 environment: staging → production
 feature_flag: true | false
 rollback_plan: <1 câu — sẽ làm gì nếu cần rollback trong 30 phút>

@@ -95,6 +95,8 @@ Sau khi skill hoàn thành, agent **chỉ patch state trong frontmatter `_contex
 - **on_failure** → skill cần quay lại khi output không đạt / gate fail
 - **on_skip** → skip skill hiện tại (fast track) và đi thẳng sang đây
 
+> **Hook `git-guard` (PreToolUse — Bash/PowerShell)** chặn lệnh git/gh sai branch flow trước khi chạy (danh sách: `rules/_global/git-safety.mdc` § 6). Bị chặn → làm theo gợi ý trong thông báo hoặc hỏi user; agent không tự tắt guard (`GIT_GUARD=off` chỉ user đặt).
+>
 > **Hook `route-hint` (UserPromptSubmit)** tự đọc `router.yaml` + work package đang mở, ghim gợi ý skill và `next_skill` vào context mỗi lượt. Đây là tín hiệu tham khảo — **không** thay việc agent kiểm `not_for_skills`. Gate cứng vẫn là script governance.
 
 ## Delivery tracks

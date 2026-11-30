@@ -41,19 +41,19 @@ Hệ thống hỗ trợ 3 tuyến phát triển (Delivery Tracks) chính:
 Khi bạn khai báo `stack` trong file `project-context.yaml`, hệ thống sẽ tự động liên kết các quy chuẩn thiết kế từ thư mục `rules/<stack>/` vào ngữ cảnh của AI agent thông qua placeholder `{stack}`.
 
 ### Laravel (`stack: laravel`)
-- Quy tắc áp dụng mặc định: [architecture.mdc](file:///e:/k12-agent-kit/rules/laravel/architecture.mdc) (Controller $\rightarrow$ Service $\rightarrow$ Repository, không truy vấn Eloquent trực tiếp ngoài Repository).
+- Quy tắc áp dụng mặc định: [architecture.mdc](rules/laravel/architecture.mdc) (Controller $\rightarrow$ Service $\rightarrow$ Repository, không truy vấn Eloquent trực tiếp ngoài Repository).
 - Test Runner mặc định: `phpunit`.
 
 ### Spring (`stack: spring`)
-- Quy tắc áp dụng mặc định: [architecture.mdc](file:///e:/k12-agent-kit/rules/spring/architecture.mdc) (Controller $\rightarrow$ Service $\rightarrow$ Repository, sử dụng DTO riêng biệt, đặt `@Transactional` đúng phạm vi Service).
+- Quy tắc áp dụng mặc định: [architecture.mdc](rules/spring/architecture.mdc) (Controller $\rightarrow$ Service $\rightarrow$ Repository, sử dụng DTO riêng biệt, đặt `@Transactional` đúng phạm vi Service).
 - Test Runner mặc định: `junit5`.
 
 ### Golang (`stack: golang`)
-- Quy tắc áp dụng mặc định: [architecture.mdc](file:///e:/k12-agent-kit/rules/golang/architecture.mdc) (Handler $\rightarrow$ UseCase $\rightarrow$ Repository qua interface, wrap context cho error).
+- Quy tắc áp dụng mặc định: [architecture.mdc](rules/golang/architecture.mdc) (Handler $\rightarrow$ UseCase $\rightarrow$ Repository qua interface, wrap context cho error).
 - Test Runner mặc định: `go-test`.
 
 ### Node.js (`stack: nodejs`)
-- Quy tắc áp dụng mặc định: [architecture.mdc](file:///e:/k12-agent-kit/rules/nodejs/architecture.mdc) (Controller $\rightarrow$ Service $\rightarrow$ Repository / Model).
+- Quy tắc áp dụng mặc định: [architecture.mdc](rules/nodejs/architecture.mdc) (Controller $\rightarrow$ Service $\rightarrow$ Repository / Model).
 - Test Runner mặc định: `vitest` hoặc `jest`.
 
 ---

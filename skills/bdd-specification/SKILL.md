@@ -19,8 +19,8 @@ Tạo BDD specification làm nguồn sự thật chung giữa dev và tester —
 - Spec hoặc brainstorm đã có (nếu có)
 
 # Steps
-1. **Xác định UC-ID**: Theo convention `{DOMAIN}-{NUMBER}` (xem `rules/_global/governance.mdc`). Ví dụ: `LMS-001`, `CLUB-012`, `AUTH-003`. Copy `templates/bdd-template.feature` làm starting point.
-2. **Xác định actors**: Ai là người dùng? (student, teacher, admin, system...)
+1. **Xác định UC-ID**: Theo convention `{DOMAIN}-{NUMBER}` (xem `rules/_global/governance.mdc`). Ví dụ: `ORD-001`, `PAY-012`, `AUTH-003`. Copy `templates/bdd-template.feature` làm starting point.
+2. **Xác định actors**: Ai là người dùng? (customer, staff, admin, system...)
 3. **Liệt kê scenarios**: Mỗi scenario = 1 luồng hành vi cụ thể:
    - Happy path (luồng chính thành công)
    - Alternate paths (luồng thành công khác)

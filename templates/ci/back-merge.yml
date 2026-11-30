@@ -1,26 +1,61 @@
 # Copy vào .github/workflows/back-merge.yml của project.
-# Mỗi lần master có push (release/hotfix merge) → tự mở PR master → test để test không bị thiếu code.
-# Lưu ý: PR mở bằng GITHUB_TOKEN không kích hoạt workflow khác — muốn CI chạy trên PR này thì dùng PAT/GitHub App token.
-# Rule: rules/_global/git-safety.mdc § 1.4. Đổi tên nhánh nếu project-context.yaml khác master/test.
-name: back-merge master -> test
+# Mỗi lần nhánh production có push (release/hotfix merge) → đồng bộ về nhánh tích hợp (test):
+#   - Có secret BACK_MERGE_TOKEN (PAT/GitHub App token, quyền push test): thử merge --no-ff + push thẳng.
+#     Bắt buộc token này vì push bằng GITHUB_TOKEN KHÔNG kích hoạt workflow khác → pipeline deploy
+#     môi trường test sẽ không chạy và QC vẫn test bản cũ.
+#   - Không có token, có conflict, hoặc branch protection chặn push → mở PR production → test;
+#     người merge PR trên GitHub thì deploy test chạy bình thường.
+# Tên nhánh đọc từ project-context.yaml (git.production_branch / git.integration_branch, mặc định master/test).
+# Rule: rules/_global/git-safety.mdc § 1.4.
+name: back-merge production -> test
 on:
   push:
-    branches: [master]
+    branches: [master, main]
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
 jobs:
-  open-pr:
+  back-merge:
     runs-on: ubuntu-latest
     steps:
-      - name: Open back-merge PR (skip nếu đã có)
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.BACK_MERGE_TOKEN || secrets.GITHUB_TOKEN }}
+      - name: Auto back-merge hoặc mở PR
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.BACK_MERGE_TOKEN || secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          HAS_PAT: ${{ secrets.BACK_MERGE_TOKEN != '' }}
+          PUSHED: ${{ github.ref_name }}
         run: |
-          if [ -n "$(gh pr list --base test --head master --state open --json number -q '.[].number')" ]; then
+          cfg() {
+            v=""
+            [ -f project-context.yaml ] && v=$(grep -E "^[[:space:]]+$1:" project-context.yaml | head -1 | sed -E "s/^[^:]+:[[:space:]]*//; s/[[:space:]]*#.*//; s/[\"']//g" | tr -d '\r')
+            echo "${v:-$2}"
+          }
+          PROD=$(cfg production_branch master)
+          INT=$(cfg integration_branch test)
+          if [ "$PUSHED" != "$PROD" ]; then
+            echo "Push vào $PUSHED, không phải nhánh production ($PROD) — bỏ qua"; exit 0
+          fi
+          git fetch origin "$INT" "$PROD"
+          if [ -z "$(git rev-list --no-merges "origin/$INT..origin/$PROD")" ]; then
+            echo "✓ $INT đã có đủ commit của $PROD"; exit 0
+          fi
+          if [ "$HAS_PAT" = "true" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -B "$INT" "origin/$INT"
+            if git merge --no-ff "origin/$PROD" -m "ci: back-merge $PROD -> $INT (${GITHUB_SHA::7})" && git push origin "$INT"; then
+              echo "✓ Đã auto back-merge $PROD -> $INT"; exit 0
+            fi
+            git merge --abort 2>/dev/null || true
+            echo "Không merge/push thẳng được (conflict hoặc branch protection) → mở PR"
+          fi
+          if [ -n "$(gh pr list --base "$INT" --head "$PROD" --state open --json number -q '.[].number')" ]; then
             echo "Back-merge PR đã mở"; exit 0
           fi
-          gh pr create --base test --head master \
-            --title "back-merge: master -> test (${GITHUB_SHA::7})" \
-            --body "Tự động: đồng bộ master về test sau release/hotfix. Có conflict → resolve trên nhánh \`temp/back-merge-<ngày>\` tạo từ master, KHÔNG sửa trực tiếp test."
+          gh pr create --base "$INT" --head "$PROD" \
+            --title "ci: back-merge $PROD -> $INT (${GITHUB_SHA::7})" \
+            --body "Tự động: đồng bộ \`$PROD\` về \`$INT\` sau release/hotfix. Có conflict → resolve trên nhánh \`temp/back-merge-<ngày>\` tạo từ \`$PROD\`, KHÔNG sửa trực tiếp \`$INT\`."

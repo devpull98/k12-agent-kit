@@ -32,6 +32,9 @@ phần đó ở `_global/performance-baseline` và tech design.
 - Lỗi backend mà còn bản cũ: trả bản cũ (stale) thay vì để vỡ request.
 - Cần tươi ngay sau khi ghi: invalidate chủ động qua queue/pub-sub, đừng hạ TTL xuống thấp —
   TTL thấp làm mất gần hết lợi ích mà vẫn không đảm bảo nhất quán.
+- Chọn TTL từ tần suất đọc ĐO ĐƯỢC, không theo cảm tính: với `r` = lần đọc/khoá/phút,
+  `hit ≈ r·T/(r·T+1)`, nên `T = 9/r` cho hit 90%. Cache chia khoá nhỏ (theo id, theo tenant/nhóm) bị
+  xé nhỏ tần suất nên TTL ngắn thường vô dụng — đo `r` rồi mới chọn T.
 - Dữ liệu đọc nhiều, ít đổi (config, lookup table, danh mục): TTL 30–60s ở bộ nhớ process là đủ
   để cắt gần hết IO mà staleness vẫn chấp nhận được.
 - Tách phần đổi nhanh ra khỏi phần ổn định, thay vì hạ TTL của cả payload.
@@ -49,6 +52,6 @@ phần đó ở `_global/performance-baseline` và tech design.
   invalidate không còn kiểm soát được.
 
 # Examples
-- `utils/TtlCache.js` (nodejs k12-product-api — factory TTL + single-flight + negative caching + stats)
-- `modules/observability/cacheMetrics.js` (xuất `cache_hits_total`/`cache_misses_total`/`cache_keys`)
-- `docs/cache-architecture.md` (tài liệu đi kèm: công thức dùng, bảng bẫy, PromQL tính hit ratio)
+- Hiện thực tham khảo nên có: 1 factory cache TTL dùng chung (single-flight + negative caching + stats),
+  metrics `cache_hits_total`/`cache_misses_total`/`cache_keys`, và 1 tài liệu kiến trúc cache của project.
+- Hiện thực cụ thể theo project: `rules/_examples/<project>/` (vd `rules/_examples/nodejs-k12-product-api/`).

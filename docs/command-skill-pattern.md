@@ -107,12 +107,12 @@ Chỉ hiểu → Done
 - [ ] Tạo `skills/<name>/SKILL.md` với đầy đủ frontmatter
 - [ ] Tạo `commands/<name>.md` với bước 1 (skill chính) + bước 2 (chain options)
 - [ ] Test: mở session mới → skill có xuất hiện trong available skills không?
-- [ ] Sync vào `E:\k12-agent-kit` nếu muốn dùng cho nhiều project
+- [ ] Sync vào thư mục kit (`<kit-root>`) nếu muốn dùng cho nhiều project
 
 **Sync command:**
 ```bash
-cp "commands/<name>.md" "E:/k12-agent-kit/commands/"
-cp "skills/<name>/SKILL.md" "E:/k12-agent-kit/skills/<name>/"
+cp "commands/<name>.md" "<kit-root>/commands/"
+cp "skills/<name>/SKILL.md" "<kit-root>/skills/<name>/"
 ```
 
 ---

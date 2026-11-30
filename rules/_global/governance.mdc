@@ -7,11 +7,11 @@ scope: global
 Lớp enforcement runtime — bổ sung cho skill/workflow (honor system). Script là source of truth trước merge.
 
 # UC-ID Convention
-Format chuẩn: `{DOMAIN}-{NUMBER}` — viết hoa, số 3 chữ số, ví dụ: `LMS-001`, `CLUB-012`, `AUTH-003`.
-- DOMAIN: tên module/domain viết hoa (LMS, CLUB, TEACHER, PRODUCT, AUTH, PAYMENT...)
+Format chuẩn: `{DOMAIN}-{NUMBER}` — viết hoa, số 3 chữ số, ví dụ: `ORD-001`, `PAY-012`, `AUTH-003`.
+- DOMAIN: tên module/domain viết hoa (ORD, PAY, USER, AUTH, CATALOG...)
 - NUMBER: tăng dần per domain, 3 chữ số, bắt đầu từ 001
-- SC-ID: `{UC-ID}-SC{N}` — ví dụ `LMS-001-SC1`, `CLUB-012-SC3`
-- File BDD: `docs/specs/bdd/{UC-ID}.feature` — ví dụ `docs/specs/bdd/LMS-001.feature`
+- SC-ID: `{UC-ID}-SC{N}` — ví dụ `ORD-001-SC1`, `PAY-012-SC3`
+- File BDD: `docs/specs/bdd/{UC-ID}.feature` — ví dụ `docs/specs/bdd/ORD-001.feature`
 - File tech-design: `docs/specs/tech-design/{UC-ID}-tech-design.md`
 
 # Required

@@ -20,8 +20,8 @@ Không áp dụng cho: fast-track, hotfix, refactor nội bộ, optimize không 
 Lưu tại `docs/trace/{UC-ID}-trace.tsv`. Schema 10 cột (TAB-separated), header bắt buộc:
 ```
 uc_id       scenario_id  spec_file                          implements_tag   verifies_tag     dev_selftest  qc_status  last_updated  owner   note
-UC-LMS-001  SC1          docs/specs/bdd/UC-LMS-001.feature   src/service/Assignment.ts::createAssignment   tests/Assignment.test.ts::should_create_assignment   pass          pass       2026-07-03    Dev+QA  Happy path
-UC-LMS-001  SC2          docs/specs/bdd/UC-LMS-001.feature   src/service/Assignment.ts::createDraft        -                                                    pass          -          2026-07-03    Dev     Chưa có test verify
+UC-ORD-001  SC1          docs/specs/bdd/UC-ORD-001.feature   src/service/Order.ts::placeOrder              tests/Order.test.ts::should_place_order              pass          pass       2026-07-03    Dev+QA  Happy path
+UC-ORD-001  SC2          docs/specs/bdd/UC-ORD-001.feature   src/service/Order.ts::saveDraft              -                                                    pass          -          2026-07-03    Dev     Chưa có test verify
 ```
 Gate:
 - Có `implements_tag` (≠ `-`) $\rightarrow$ `dev_selftest` phải `pass`.

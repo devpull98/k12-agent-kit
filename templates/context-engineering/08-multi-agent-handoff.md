@@ -34,8 +34,8 @@ track: standard | fast | hotfix
 
 **Output artifacts:**
 ```
-<path artifact 1>   # ví dụ: docs/specs/bdd/UC-LMS-001.feature
-<path artifact 2>   # ví dụ: src/.../GradeServiceTest.java
+<path artifact 1>   # ví dụ: docs/specs/bdd/UC-ORD-001.feature
+<path artifact 2>   # ví dụ: src/.../OrderServiceTest.java
 ```
 
 **Verification đã pass:**
@@ -88,26 +88,26 @@ Ví dụ: "SC3 đã bị PO đồng ý bỏ", "Không test trên DB thật đư�
 
 ```markdown
 ---
-handoff_id: 2026-07-04-UC-LMS-001-dev-to-tester
+handoff_id: 2026-07-04-UC-ORD-001-dev-to-tester
 from_role: Dev
 to_role: Tester
-uc_id: UC-LMS-001
+uc_id: UC-ORD-001
 track: standard
 ---
 
 ## Đã làm gì
-Skill: tdd — implement GradeService + GradeController
+Skill: tdd — implement OrderService + OrderController
 
 Output:
-  src/main/java/.../GradeService.java
-  src/test/java/.../GradeServiceTest.java    # unit test, 12 cases
-  docs/trace/UC-LMS-001-trace.tsv            # dev_selftest = pass SC1-SC4
+  src/main/java/.../OrderService.java
+  src/test/java/.../OrderServiceTest.java    # unit test, 12 cases
+  docs/trace/UC-ORD-001-trace.tsv            # dev_selftest = pass SC1-SC4
 
 Verification: mvn test PASS, @trace.implements gắn đủ SC1-SC4
 
 ## Việc tiếp theo
 Skill: qc-automation
-Đọc trước: docs/specs/bdd/UC-LMS-001.feature, docs/specs/tech-design/UC-LMS-001-tech-design.md
+Đọc trước: docs/specs/bdd/UC-ORD-001.feature, docs/specs/tech-design/UC-ORD-001-tech-design.md
 
 Thành công khi: qc_status = pass SC1-SC4 trong trace TSV
 

@@ -19,9 +19,9 @@
 ## Unit test (service/usecase)
 ```java
 @ExtendWith(MockitoExtension.class)
-class LmsAccountServiceTest {
-    @Mock LmsAccountsRepository repo;
-    @InjectMocks LmsAccountServiceImpl service;
+class UserAccountServiceTest {
+    @Mock UserAccountRepository repo;
+    @InjectMocks UserAccountServiceImpl service;
 
     @Test
     void should_returnAccount_when_usernameExists() { ... }
@@ -46,8 +46,8 @@ class AuthControllerTest {
 ## JPA repository test
 ```java
 @DataJpaTest
-class LmsAccountsRepositoryTest {
-    @Autowired LmsAccountsRepository repo;
+class UserAccountRepositoryTest {
+    @Autowired UserAccountRepository repo;
     // H2 auto-configured, rollback sau mỗi test
 }
 ```
@@ -55,8 +55,8 @@ class LmsAccountsRepositoryTest {
 ## Kafka consumer test
 ```java
 @SpringBootTest
-@EmbeddedKafka(partitions = 1, topics = {"club-game-result"})
-class GameResultListenerTest {
+@EmbeddedKafka(partitions = 1, topics = {"order-events"})
+class OrderEventListenerTest {
     @Autowired KafkaTemplate<String, String> template;
     // Gửi message → assert side effect
 }
@@ -78,5 +78,5 @@ assertThrows(RunException.class, () -> service.login("wrong", "pass"));
 ```
 
 ## Multi-module Maven
-Chạy test 1 module: `mvn test -pl lms-api -am`
+Chạy test 1 module: `mvn test -pl <module> -am`
 Chạy toàn bộ: `mvn verify`

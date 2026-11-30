@@ -39,7 +39,7 @@ Tối ưu hóa sớm (premature optimization) làm phức tạp hóa code mà kh
 *   **Bad (Query MySQL trong vòng for):**
     ```java
     for (Integer id : ids) {
-        K12Contest contest = contestService.findById(id); // MySQL Query N lần
+        Product product = productService.findById(id); // MySQL Query N lần
     }
     ```
 *   **Good (Bulk Query + Projection):**

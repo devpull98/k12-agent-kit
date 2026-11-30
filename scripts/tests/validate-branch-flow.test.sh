@@ -21,7 +21,16 @@ expect() { # expect <exit-code> <mô tả>
 c base
 git switch -qc test
 git switch -qc feature/a master && c a
-git switch -q test && git merge -q --no-ff feature/a -m "merge a into test"
+# Ngay cả khi test lỡ fast-forward tới feature/a ở lần merge đầu tiên, feature/a vẫn phải sạch:
+git switch -q test && git merge -q --ff-only feature/a
+git switch -q feature/a;                          expect 0 "feature/a vẫn sạch khi test lỡ fast-forward tới chính nó"
+# Nhưng nhánh khác tạo từ test (đang ở commit của feature/a) rồi thêm commit sẽ bị chặn:
+git switch -qc feature/bad-from-ff test && c bff; expect 1 "feature tạo từ test (dù test FF) bị chặn"
+# Giới hạn đã biết (shortcut trong script): feature/a commit thêm sau khi test FF → FAIL nhầm.
+# Test này ghim hành vi hiện tại — đổi logic thì cập nhật cả comment shortcut.
+git switch -qc feature/a-more feature/a && c a2;  expect 1 "giới hạn đã biết: commit thêm sau FF bị chặn nhầm"
+# Reset test về dùng --no-ff chuẩn:
+git switch -q test && git reset -q --hard master && git merge -q --no-ff feature/a -m "merge a into test"
 
 git switch -q feature/a;                          expect 0 "feature từ master sạch"
 git switch -qc feature/bad test && c bad;         expect 1 "feature tạo từ test bị chặn"

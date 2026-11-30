@@ -6,6 +6,13 @@ Theo dõi thay đổi của kit `uniclass-workflow`. Format theo `templates/chan
 ## [Unreleased]
 
 ### Added
+- Branch flow `master` → `test` (nháp) → `release/*` → `master` + back-merge bắt buộc: `rules/_global/git-safety.mdc`, skill `git-workflow`, `scripts/validate-branch-flow.sh` (trong governance), hook agent `hooks/git-guard` (PreToolUse), CI mẫu `templates/ci/{branch-flow,back-merge}.yml`, self-test `scripts/tests/`.
+
+### Changed
+- Kit thành bộ base trung lập: bỏ dữ liệu project khỏi kit (demo `UC-LMS-001`, `src/`, `docs/architecture/trophy-system*`, `docs/principles.md` K12, `docs/modules.yaml`); ví dụ trong rule/skill/template đổi sang domain trung lập (order/payment, `PROJ-123`); `project-context.yaml` để `domains: []`; bỏ đường dẫn máy cá nhân (`e:/k12-agent-kit`) trong docs. Convention riêng project chỉ nằm ở `rules/_examples/`.
+
+### Fixed
+- `scripts/lib/work-lib.sh`: `wl_item_dirs` làm `validate-work-items.sh` thoát im lặng (fail) khi `docs/work/` rỗng — mọi project mới đều dính.
 - `rules/_global/caching.mdc`: quy tắc cache — cache giá trị ĐÃ transform (parse ở write path, không parse mỗi hit), single-flight chống stampede, negative caching + trần khoá khi khoá đến từ URL, bắt buộc xuất hit/miss ra metrics, phần phụ thuộc thời điểm gọi không được nằm trong cache. Rút từ tối ưu `GET /in-class/items` (k12-product-api): 0 lần JSON.parse cho request sau lần đầu.
 - Work-package hygiene v2: Non-goals / Trade-offs / Task Matrix + Verification bắt buộc trong `templates/plan-template.md`; Constraints mirror trong `_context.template.md`.
 - Compact-on-DONE: `progress-logging` + `shipping` thu gọn Working notes; `note.md` template tách ephemeral vs RCA.

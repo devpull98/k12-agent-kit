@@ -12,7 +12,7 @@ Mô hình doc: **Work Package** (`rules/_global/doc-scoping.mdc`) — 1 task = 1
 - `specs/bdd/`: BDD scenarios (`{UC-ID}.feature`).
 - `specs/tech-design/`: technical design (`{UC-ID}-tech-design.md`).
 - `trace/`: trace artifacts phục vụ coverage/drift checks (`{UC-ID}-trace.tsv`).
-  - Mẫu đã có: `trace/UC-LMS-001-trace.tsv`
+  - Mẫu: `templates/trace-template.tsv`
 
 ## Execution — Work Package (mỗi task/bug gom vào 1 folder)
 ```
@@ -24,7 +24,7 @@ docs/work/<KEY>-<slug>/
   bugs.md        ← bug-flow findings
   test-plan.md   ← qc-automation (optional)
 ```
-- Reference example đầy đủ vòng đời: `docs/work/UC-LMS-001-teacher-create-assignment/`.
+- Mẫu package: `templates/_context.template.md`, `templates/plan-template.md` (kit không kèm dữ liệu project nào).
 - Sprint-level retro (aggregate nhiều work package): `docs/retros/<sprint-id>.md`.
 
 > **Legacy (deprecated):** `docs/plans/`, `docs/notes/`, `docs/logs/`, `docs/bugs/`, `docs/test-plans/`

@@ -23,7 +23,7 @@ on_failure: []
 - ✅ Before writing spec (need to understand current state)
 - ✅ Before design (need architectural context)
 - ✅ Onboarding new team member
-- ✅ Learning how a feature works (trophy, ranking, payment, etc.)
+- ✅ Learning how a feature works (checkout, ranking, payment, etc.)
 - ❌ NOT for code review (use /code-review)
 - ❌ NOT for debugging (use /debugging)
 
@@ -37,7 +37,7 @@ on_failure: []
 
 1. **Name & Purpose** — Read README / main docs
    - What does this product do?
-   - Who uses it? (teachers, students, admins?)
+   - Who uses it? (end users, staff, admins?)
    - Key metrics? (>30k CCU, real-time, batch processing?)
 
 2. **Tech Stack** — Check pom.xml / package.json / Dockerfile

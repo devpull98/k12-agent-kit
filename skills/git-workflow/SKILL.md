@@ -25,16 +25,19 @@ git switch -c feature/<KEY>-<desc> origin/master     # bugfix/… tương tự �
 ```
 - Commit atomic, message `<type>: <mô tả>`. Nhánh sống ≤ 3–5 ngày; chưa xong mà phải lên master → feature flag OFF.
 - Định kỳ đồng bộ với master (không phải test): `git merge origin/master` (hoặc rebase nếu nhánh chưa ai dùng chung).
+- Tùy chọn: `git config rerere.enabled true` để Git nhớ cách giải conflict và tự áp lại khi gặp đúng conflict đó lần sau. Bộ nhớ này **chỉ nằm trên máy của bạn** — chỉ có ích khi chính bạn gặp lại conflict (vd tự merge feature vào `release/*`); người phụ trách release không dùng lại được cách giải của dev.
 
 ## B. Đưa lên `test` để QC
-1. PR `feature/<KEY>-…` → `test`.
-2. **Conflict với test** → KHÔNG merge test vào feature:
-   ```bash
-   git switch -c temp/<KEY>-to-test feature/<KEY>-<desc>
-   git merge origin/test            # resolve conflict ở đây
-   git push -u origin temp/<KEY>-to-test   # PR temp → test, xoá temp sau khi merge
-   ```
-   Feature giữ nguyên, sạch để vào release.
+1. PR `feature/<KEY>-…` → `test` (merge bằng `--no-ff`, không fast-forward).
+2. **Conflict với test** → trước tiên thử đồng bộ `master` (`git fetch origin && git merge origin/master`):
+   - Nếu hết conflict (do code gây conflict đã lên `master`): push `feature/<KEY>-…` như bình thường.
+   - Nếu vẫn conflict (do đụng với feature khác đang thử nghiệm trên `test` nhưng chưa lên `master`) → **KHÔNG merge test vào feature**, dùng nhánh `temp/*`:
+     ```bash
+     git switch -c temp/<KEY>-to-test feature/<KEY>-<desc>
+     git merge origin/test            # resolve conflict ở đây
+     git push -u origin temp/<KEY>-to-test   # PR temp → test, xoá temp sau khi merge
+     ```
+     Feature giữ nguyên, sạch để vào release.
 3. QC fail → sửa trên `feature/*`, lặp lại B.
 
 ## C. Cắt release (người phụ trách release)

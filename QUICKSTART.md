@@ -1,6 +1,6 @@
 # Khởi tạo Dự án & Chạy thử (Quickstart Guide)
 
-Tài liệu này giúp bạn cấu hình nhanh bộ công cụ `uniclass-workflow` trên một project mới sau khi đã hoàn thành cài đặt plugin (nếu chưa cài, vui lòng xem [INSTALL.md](file:///e:/k12-agent-kit/INSTALL.md)).
+Tài liệu này giúp bạn cấu hình nhanh bộ công cụ `uniclass-workflow` trên một project mới sau khi đã hoàn thành cài đặt plugin (nếu chưa cài, vui lòng xem [INSTALL.md](INSTALL.md)).
 
 ---
 
@@ -16,7 +16,7 @@ test_runner: junit5    # junit5 | phpunit | jest | vitest | go-test | pytest (đ
 ```
 
 > [!NOTE]
-> Nếu dự án của bạn sử dụng một ngôn ngữ chưa được cấu hình sẵn (ngoài Spring, Laravel, Go, Node.js), hãy xem hướng dẫn tạo stack mới trong phần **Tùy biến Stack** ở [GUIDE.md](file:///e:/k12-agent-kit/GUIDE.md).
+> Nếu dự án của bạn sử dụng một ngôn ngữ chưa được cấu hình sẵn (ngoài Spring, Laravel, Go, Node.js), hãy xem hướng dẫn tạo stack mới trong phần **Tùy biến Stack** ở [GUIDE.md](GUIDE.md).
 
 ---
 
@@ -63,4 +63,4 @@ bash scripts/hooks/install-hooks.sh
 
 ## Bước tiếp theo
 
-Khi dự án đã được thiết lập xong và chạy smoke test thành công, hãy đọc tài liệu [GUIDE.md](file:///e:/k12-agent-kit/GUIDE.md) để hiểu sâu hơn về quy trình làm việc hàng ngày (Standard, Fast, Hotfix tracks) và cách custom rules theo đặc thù dự án.
+Khi dự án đã được thiết lập xong và chạy smoke test thành công, hãy đọc tài liệu [GUIDE.md](GUIDE.md) để hiểu sâu hơn về quy trình làm việc hàng ngày (Standard, Fast, Hotfix tracks) và cách custom rules theo đặc thù dự án.

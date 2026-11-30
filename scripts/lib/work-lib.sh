@@ -104,6 +104,7 @@ wl_item_dirs() {
     [[ "$d" == _* ]] && continue
     [[ -d "$WORK_DIR/$d" ]] && echo "$d"
   done
+  return 0  # docs/work rỗng: glob không khớp → [[ -d ]] cuối trả 1, làm set -e của caller thoát im lặng
 }
 
 # wl_find_item <ID> → folder name (khớp frontmatter id hoặc prefix folder)
@@ -125,9 +126,9 @@ wl_find_item() {
 #   - key: socketio
 #     prefix: SOCKETIO
 #     title: "Socket.IO realtime"
-#     paths: [k12-socketio/, k12-socketio-worker/]
-#     aliases: [k12-socketio, socket-io]
-#     spec_dir: docs/specs/modules/k12-socketio
+#     paths: [realtime-gateway/, realtime-worker/]
+#     aliases: [realtime-gateway, socket-io]
+#     spec_dir: docs/specs/modules/realtime-gateway
 #     owner: ""
 # → TSV: key prefix title paths aliases spec_dir owner
 wl_registry_tsv() {

@@ -65,7 +65,7 @@ if ! echo "$first_line" | grep -qE "^(${ALLOWED_TYPES})(\(.+\))?!?:[[:space:]].+
   echo ""
   echo "⚠ commit-msg format warning: dòng tiêu đề không theo conventional commit."
   echo "  Mong đợi: type(scope): subject"
-  echo "  Ví dụ:    feat(lms): add grade export endpoint"
+  echo "  Ví dụ:    feat(order): add invoice export endpoint"
   echo "  Types:    $ALLOWED_TYPES"
   echo "  (Hook tiếp tục — đây là warning, không phải lỗi chặn)"
   echo ""

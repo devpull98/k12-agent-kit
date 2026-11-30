@@ -207,9 +207,9 @@ Bộ kit thiết kế sẵn các Agent Persona chuyên biệt để phân rã v�
 
 Để tích hợp và vận hành bộ công cụ `uniclass-workflow` trên máy tính và dự án của bạn, vui lòng tham khảo các tài liệu chuyên biệt sau:
 
-1. **Cài đặt & Thiết lập Môi trường**: Xem [INSTALL.md](file:///e:/k12-agent-kit/INSTALL.md) để cài đặt các tiền đề (`bash`, `jq`) và cài đặt plugin global cho Claude Code (hoặc nhúng cục bộ cho các IDE khác như Cursor, Windsurf).
-2. **Khởi tạo Dự án Mới**: Xem [QUICKSTART.md](file:///e:/k12-agent-kit/QUICKSTART.md) để biết cách thiết lập cấu hình dự án (`project-context.yaml`, `CLAUDE.md`, Git hooks) và chạy thử nghiệm tính năng Smoke Test.
-3. **Hướng dẫn Sử dụng Chi tiết**: Xem [GUIDE.md](file:///e:/k12-agent-kit/GUIDE.md) để nắm rõ quy trình làm việc hàng ngày của developer, các Skill có sẵn và cách tự tùy biến rule hoặc thêm skill mới.
+1. **Cài đặt & Thiết lập Môi trường**: Xem [INSTALL.md](INSTALL.md) để cài đặt các tiền đề (`bash`, `jq`) và cài đặt plugin global cho Claude Code (hoặc nhúng cục bộ cho các IDE khác như Cursor, Windsurf).
+2. **Khởi tạo Dự án Mới**: Xem [QUICKSTART.md](QUICKSTART.md) để biết cách thiết lập cấu hình dự án (`project-context.yaml`, `CLAUDE.md`, Git hooks) và chạy thử nghiệm tính năng Smoke Test.
+3. **Hướng dẫn Sử dụng Chi tiết**: Xem [GUIDE.md](GUIDE.md) để nắm rõ quy trình làm việc hàng ngày của developer, các Skill có sẵn và cách tự tùy biến rule hoặc thêm skill mới.
 
 ---
 
@@ -234,5 +234,5 @@ Lệnh này sẽ kích hoạt tuần tự:
 *   Mọi nhánh làm việc **tạo từ `master`**, đưa qua Pull Request.
 *   **Luồng:** `feature/*` → PR vào `test` (QC sớm) → được chốt thì merge vào `release/vX.Y.Z` (cắt từ `master`) → PR vào `master`. `test` là nhánh nháp, **không bao giờ merge `test` lên `master`** hay vào nhánh feature.
 *   **Back-merge:** mỗi lần `master` đổi (release/hotfix) → PR `master` → `test` (tự động bằng `templates/ci/back-merge.yml`).
-*   **Enforcement:** hook `pre-commit` chặn commit trực tiếp; `scripts/validate-branch-flow.sh` (trong `governance-check.sh`, CI: `templates/ci/branch-flow.yml`) chặn nhánh chứa code của `test` và cảnh báo `test` thiếu code `master`.
+*   **Enforcement:** hook agent `hooks/git-guard` chặn lệnh git sai luồng trước khi AI Agent chạy; hook `pre-commit` chặn commit trực tiếp; `scripts/validate-branch-flow.sh` (trong `governance-check.sh`, CI: `templates/ci/branch-flow.yml`) chặn nhánh chứa code của `test` và cảnh báo `test` thiếu code `master`.
 *   Quy ước: `rules/_global/git-safety.mdc` · Thủ tục (conflict, cắt release, gỡ feature lỗi): skill `git-workflow`.

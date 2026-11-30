@@ -38,7 +38,7 @@ Tùy thuộc vào IDE và quy trình làm việc của bạn, hãy chọn một 
    ```
    *(Hoặc nếu bạn muốn trỏ trực tiếp vào thư mục mã nguồn đã tải về máy local)*:
    ```bash
-   /plugin marketplace add "E:\Agent Workflow\uniclass-workflow"
+   /plugin marketplace add "<đường-dẫn-tới-thư-mục-kit>"
    /plugin install uniclass-workflow
    ```
 
@@ -97,7 +97,7 @@ Sau khi cài đặt xong, hãy mở dự án của bạn và chạy thử các k
 bash scripts/validate-stack.sh
 ```
 
-Tiếp tục chuyển sang tài liệu [QUICKSTART.md](file:///e:/k12-agent-kit/QUICKSTART.md) để bắt đầu cấu hình dự án mới và chạy thử nghiệm tính năng Smoke Test.
+Tiếp tục chuyển sang tài liệu [QUICKSTART.md](QUICKSTART.md) để bắt đầu cấu hình dự án mới và chạy thử nghiệm tính năng Smoke Test.
 
 ---
 

@@ -1,10 +1,10 @@
 # Copy vào .github/workflows/branch-flow.yml của project. Đặt job này là required check trong branch protection.
-# Chặn: PR chứa code của test, PR vào master không phải từ release/* hoặc hotfix/*.
-# Rule: rules/_global/git-safety.mdc. Đổi tên nhánh nếu project-context.yaml khác master/test.
+# Chặn: PR chứa code của test, PR vào master/main không phải từ release/* hoặc hotfix/*.
+# Rule: rules/_global/git-safety.mdc. Tự đọc tên nhánh từ project-context.yaml (mặc định master/test).
 name: branch-flow
 on:
   pull_request:
-    branches: [master, test, 'release/**']
+    branches: [master, main, test, 'release/**']
 jobs:
   branch-flow:
     runs-on: ubuntu-latest
@@ -12,12 +12,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # script cần lịch sử đầy đủ của master/test
-      - name: PR vào master chỉ từ release/* hoặc hotfix/*
-        if: github.base_ref == 'master'
+      - name: PR vào nhánh production chỉ từ release/* hoặc hotfix/*
+        env: # qua env, KHÔNG chèn ${{ }} vào script — tên nhánh do người mở PR đặt (chống script injection)
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          case "${{ github.head_ref }}" in
-            release/*|hotfix/*) ;;
-            *) echo "::error::PR vào master phải từ release/* hoặc hotfix/* (đang là ${{ github.head_ref }})"; exit 1 ;;
-          esac
+          PROD="master"
+          if [ -f project-context.yaml ]; then
+            v=$(grep -E '^[[:space:]]+production_branch:' project-context.yaml | head -1 | sed -E "s/^[^:]+:[[:space:]]*//; s/[[:space:]]*#.*//; s/[\"']//g" | tr -d '\r')
+            [ -n "$v" ] && PROD="$v"
+          fi
+          if [ "$BASE_REF" = "$PROD" ]; then
+            case "$HEAD_REF" in
+              release/*|hotfix/*) ;;
+              *) echo "::error::PR vào $PROD phải từ release/* hoặc hotfix/* (đang là $HEAD_REF)"; exit 1 ;;
+            esac
+          fi
       - name: Nhánh không chứa code của test
         run: bash scripts/validate-branch-flow.sh

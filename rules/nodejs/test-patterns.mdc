@@ -45,7 +45,7 @@ should_{expected_behavior}_when_{condition}
 - KHÔNG mock: Service gọi Service nội bộ cùng module (dùng integration test)
 
 ## Traceability in tests
-Đăng ký test case vào file trace TSV (cột `verifies_tag`) dưới dạng `<đường_dẫn_test>::<tên_test>` (ví dụ: `tests/assignment.test.js::should_createAssignment_when_inputsValid`). Không ghi trace comment trực tiếp vào mã nguồn.
+Đăng ký test case vào file trace TSV (cột `verifies_tag`) dưới dạng `<đường_dẫn_test>::<tên_test>` (ví dụ: `tests/order.test.js::should_placeOrder_when_inputsValid`). Không ghi trace comment trực tiếp vào mã nguồn.
 
 ## Run commands
 - All tests: `npm test`

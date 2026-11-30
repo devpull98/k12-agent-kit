@@ -11,7 +11,7 @@ Quy tắc đọc/sửa được trên **diff mới**. Không thay SOLID (`_globa
 
 # Required
 
-- **Tên nói ý định:** hàm/biến/type là động từ hoặc danh từ nghiệp vụ (`isDueInPast`, `AssignmentRepository`). Cấm `data`, `temp`, `obj`, `info`, `handle`, `x2`.
+- **Tên nói ý định:** hàm/biến/type là động từ hoặc danh từ nghiệp vụ (`isDueInPast`, `OrderRepository`). Cấm `data`, `temp`, `obj`, `info`, `handle`, `x2`.
 - **Hàm ngắn, một mức trừu tượng:** ~một màn hình; không mix “lấy HTTP” với “tính due date” trong cùng hàm. Guard clause / early return, không nest 3+ cấp.
 - **Không magic:** số/chuỗi nghiệp vụ (`400`, `"DRAFT"`, TTL) thành hằng/enum đặt tên. Exception: `0`, `1`, `-1` trong loop/index rõ nghĩa.
 - **DRY có não:** lặp policy nghiệp vụ → một chỗ. Không gộp hai luồng “na ná” thành abstraction mơ hồ (Rule of Three: lần 3 mới extract nếu chưa rõ tên).
@@ -45,4 +45,4 @@ Quy tắc đọc/sửa được trên **diff mới**. Không thay SOLID (`_globa
 
 # Examples
 - `if (dueDate.isBefore(clock.today())) throw invalidDueDate()` — không `if (d < x) throw e`.
-- `const ASSIGNMENT_STATUS = { DRAFT: 'DRAFT', PUBLISHED: 'PUBLISHED' }` — không so sánh `"pub"` rải rác.
+- `const ORDER_STATUS = { PENDING: 'PENDING', PAID: 'PAID' }` — không so sánh `"paid"` rải rác.

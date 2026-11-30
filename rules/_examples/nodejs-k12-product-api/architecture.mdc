@@ -20,4 +20,7 @@ Convention cụ thể quan sát từ k12-product-api (Express + Sequelize/Mongoo
 - Pattern legacy getErrorMessage trong Controller mới
 
 # Examples
+- Cache: `utils/TtlCache.js` (factory TTL + single-flight + negative caching + stats),
+  `modules/observability/cacheMetrics.js` (`cache_hits_total`/`cache_misses_total`/`cache_keys`),
+  `docs/cache-architecture.md` (công thức, bảng bẫy, PromQL hit ratio) — xem `rules/_global/caching.mdc`
 - Xem rule gốc trong git history hoặc docs/architecture/ của project k12-product-api

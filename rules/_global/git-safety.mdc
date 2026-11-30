@@ -1,3 +1,8 @@
+---
+name: git-safety
+scope: global
+---
+
 # Git Safety & Branch Flow
 
 **Status:** ENFORCED | **Owner:** Tech Lead | **Since:** 2026-07-04 | **Flow rev:** 2026-11-30
@@ -14,7 +19,7 @@ Thủ tục (cắt release, back-merge, gỡ feature lỗi) nằm ở skill `git
 4. **Back-merge bắt buộc:** mỗi lần `master` thay đổi (release, hotfix) → PR `master` → `test` ngay trong ngày. Thiếu bước này = `test` thiếu code của `master`.
 5. **Nhánh sống ngắn:** feature ≤ 3–5 ngày, PR ~≤ 300 dòng thay đổi (> 1000 → bắt buộc tách). Việc chưa xong mà cần lên master → bọc **feature flag**, không giữ nhánh dài.
 
-> Tên nhánh tích hợp mặc định là `test` (team khác gọi `dev`). Đổi qua `git.integration_branch` trong `project-context.yaml`; nhánh production qua `git.production_branch` (mặc định `master`).
+> Tên nhánh tích hợp mặc định là `test` (team khác gọi `dev`). Đổi qua `git.integration_branch` trong `project-context.yaml`; nhánh production qua `git.production_branch` (mặc định `master`; repo dùng `main` → đặt `main`). Trong rule này "`master`" = nhánh production đã cấu hình.
 
 ## 2. Vai trò nhánh
 
@@ -33,7 +38,7 @@ Thủ tục (cắt release, back-merge, gỡ feature lỗi) nằm ở skill `git
 
 ### Chiến lược merge
 - Vào `release/*` và `master`: **Create a merge commit** (`--no-ff`) — mỗi feature là 1 merge commit, `git revert -m 1` gỡ được nguyên feature. Không squash ở 2 nhánh này.
-- Vào `test`: tùy (squash được) — `test` không bao giờ promote.
+- Vào `test`: **Create a merge commit** (`--no-ff`) — cấm Fast-Forward để nhánh `feature/*` không bị trùng tip với `test` (tránh false-positive khi kiểm tra lịch sử first-parent của `test`).
 - Release có tag semver `vX.Y.Z` + entry `CHANGELOG.md` (skill `shipping`).
 
 ## 3. Commit
@@ -59,14 +64,14 @@ Thủ tục (cắt release, back-merge, gỡ feature lỗi) nằm ở skill `git
 ```
 Ví dụ:
 ```text
-feature/K12-1024-add-student-ranking
-bugfix/K12-1102-fix-session-timeout
-hotfix/K12-1150-fix-login-production
-refactor/K12-1200-optimize-cache-loading
-deps/K12-1210-upgrade-spring-boot-3-5
-build/K12-1215-optimize-docker-image
-ci/K12-1220-add-integration-test-pipeline
-infra/K12-1230-update-k8s-resource-limits
+feature/PROJ-1024-add-user-ranking
+bugfix/PROJ-1102-fix-session-timeout
+hotfix/PROJ-1150-fix-login-production
+refactor/PROJ-1200-optimize-cache-loading
+deps/PROJ-1210-upgrade-spring-boot-3-5
+build/PROJ-1215-optimize-docker-image
+ci/PROJ-1220-add-integration-test-pipeline
+infra/PROJ-1230-update-k8s-resource-limits
 release/v2.8.0
 ```
 
@@ -77,7 +82,7 @@ release/v2.8.0
 | bugfix | Sửa lỗi thông thường. |
 | hotfix | Sửa lỗi khẩn cấp trên Production. |
 | refactor | Cải thiện cấu trúc code, không thay đổi business logic. |
-| test | Thêm hoặc cập nhật Unit Test, Integration Test, E2E Test. |
+| testing | Thêm hoặc cập nhật Unit Test, Integration Test, E2E Test. **Không dùng `test/…`**: repo đã có nhánh `test` thì Git không tạo được `refs/heads/test/…` (xung đột ref). |
 | docs | Cập nhật tài liệu, API Documentation, README. |
 | deps | Nâng cấp hoặc thay đổi dependency, framework, library. |
 | build | Thay đổi build script, Dockerfile, Maven, Gradle, npm, packaging. |
@@ -91,7 +96,7 @@ release/v2.8.0
 ### Ticket ID
 Nếu sử dụng Jira hoặc hệ thống quản lý công việc:
 ```text
-feature/K12-1234-add-user-avatar
+feature/PROJ-1234-add-user-avatar
 ```
 Nếu không có ticket:
 ```text
@@ -110,18 +115,18 @@ add-payment-api
 optimize-cache-loading
 update-session-service
 ```
-Không sử dụng: `AddPaymentAPI`, `student_ranking`, `studentRanking`, `student ranking`.
+Không sử dụng: `AddPaymentAPI`, `user_ranking`, `userRanking`, `user ranking`.
 
 ### Single Responsibility Branch
 Mỗi branch chỉ phục vụ **một mục tiêu duy nhất**. Không trộn nhiều loại thay đổi trong cùng một branch.
-* ❌ `feature/K12-1200-add-user-api-and-upgrade-spring`
-* ✅ `feature/K12-1200-add-user-api` và `deps/K12-1201-upgrade-spring-boot`
+* ❌ `feature/PROJ-1200-add-user-api-and-upgrade-spring`
+* ✅ `feature/PROJ-1200-add-user-api` và `deps/PROJ-1201-upgrade-spring-boot`
 
 ### Release Branch
 Không sử dụng Ticket ID. Ví dụ: `release/v1.0.0`, `release/v2.5.3`.
 
 ### Hotfix Branch
-Luôn tạo từ `master` (code đang chạy Production). Merge xong → back-merge `master` → `test`. Ví dụ: `hotfix/K12-1500-fix-payment-timeout`.
+Luôn tạo từ `master` (code đang chạy Production). Merge xong → back-merge `master` → `test`. Ví dụ: `hotfix/PROJ-1500-fix-payment-timeout`.
 
 ### Spike Branch
 Chỉ dùng để nghiên cứu hoặc PoC. Không merge trực tiếp vào Production. Ví dụ: `spike/redis-streams`.
@@ -131,7 +136,7 @@ Tên branch chỉ nên chứa: `a-z`, `0-9`, `-`, `/`. Không sử dụng ký t�
 
 ### Always & Never
 * **Always:** Chỉ sử dụng tiếng Anh, lowercase, kebab-case. Có Ticket ID nếu dự án sử dụng hệ thống quản lý công việc. Mỗi branch chỉ giải quyết một công việc. Chọn đúng branch type theo mục đích thay đổi.
-* **Never:** Không đặt tên chung chung như `fix`, `update`, `new`, `temp`, `branch`, `abc`, `mybranch`. Không sử dụng tên cá nhân (`feature/john`) hoặc ngày tháng (`feature/20260723`). Không dùng type không phản ánh rõ mục đích (như `chore`).
+* **Never:** Không đặt tên chung chung như `fix`, `update`, `new`, `temp` (trần, không ticket), `branch`, `abc`, `mybranch`. Không sử dụng tên cá nhân (`feature/john`) hoặc ngày tháng (`feature/20260723`). Không dùng type không phản ánh rõ mục đích (như `chore`).
 
 ### Checklist đặt tên Branch
 - [ ] Đúng branch type.
@@ -150,7 +155,8 @@ Tên branch chỉ nên chứa: `a-z`, `0-9`, `-`, `/`. Không sử dụng ký t�
 
 | Lớp | Chặn gì |
 |-----|---------|
-| `scripts/hooks/pre-commit` | Commit trực tiếp trên `master`/`main`/`test` |
+| `hooks/git-guard` (Claude Code PreToolUse, Bash/PowerShell) | Agent gõ lệnh sai luồng → chặn TRƯỚC khi chạy: commit/push thẳng nhánh bảo vệ, merge/pull/rebase `test` (trừ `temp/*`), tạo nhánh từ `test`, `--no-verify`, force push `release/*`, `reset --hard` nhánh bảo vệ, `gh pr merge`, `gh pr create` vào `master` không từ `release/*`/`hotfix/*` hoặc thiếu `--base` |
+| `scripts/hooks/pre-commit` | Commit trực tiếp trên `master`/`main`/`test` (người + agent, cần `install-hooks.sh`) |
 | `scripts/validate-branch-flow.sh` (trong `governance-check.sh`, chạy ở CI cho mọi PR) | Nhánh hiện tại chứa merge commit của `test` (tạo từ `test` hoặc đã pull `test` vào) → **FAIL**. `test` thiếu commit của `master` (quên back-merge) → **WARN** liệt kê commit |
 | `templates/ci/back-merge.yml` | Tự mở PR `master` → `test` mỗi lần `master` có push |
 | Branch protection (GitHub/GitLab) | Push thẳng vào `master`/`test`; PR vào `master` phải từ `release/*` hoặc `hotfix/*` |
@@ -172,4 +178,4 @@ Tên branch chỉ nên chứa: `a-z`, `0-9`, `-`, `/`. Không sử dụng ký t�
 
 ---
 
-**Last Updated:** 2026-11-30 | **Related:** skill `git-workflow`, `docs/principles.md` § 8
+**Last Updated:** 2026-11-30 | **Related:** skill `git-workflow`
