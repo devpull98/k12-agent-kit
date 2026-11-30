@@ -21,6 +21,7 @@ requires_rules:
 1. **Bắt buộc kiểm tra Bug Gate (Anti-Bug Gate):** 
     *   Quét `docs/work/*/bugs.md` và các file trace TSV. 
     *   Nếu còn bất kỳ file bug nào ở trạng thái chưa sửa (`status: open/active/pending`) hoặc bất kỳ kịch bản nào trong trace TSV chưa có `qc_status: pass`, **bắt buộc phải dừng lại và không được tiến hành deploy**.
+1b. **Branch gate:** code lên production chỉ đi qua `release/vX.Y.Z` (cắt từ `master`, chỉ chứa feature đã chốt) hoặc `hotfix/*` — KHÔNG từ `test`. Chưa có release branch → skill `git-workflow` (C). Merge vào `master` xong → tag `vX.Y.Z` + back-merge `master` → `test` (`git-workflow` E) trước khi đóng item.
 2. Chạy `bash scripts/governance-check.sh` ngay trong message này và dán kết quả (`verification-before-completion`) — không ship dựa trên kết quả cũ.
 3. Chạy pre-launch checklist: code quality (test/build/lint pass, không console.log debug), security (theo rule security-baseline), performance cơ bản, infra (env var, migration, health check).
 4. Nếu feature có rủi ro/chưa hoàn thiện 100%, bọc bằng feature flag — deploy code OFF trước, bật dần sau.

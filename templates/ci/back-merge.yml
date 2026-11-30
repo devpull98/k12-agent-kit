@@ -1,0 +1,26 @@
+# Copy vào .github/workflows/back-merge.yml của project.
+# Mỗi lần master có push (release/hotfix merge) → tự mở PR master → test để test không bị thiếu code.
+# Lưu ý: PR mở bằng GITHUB_TOKEN không kích hoạt workflow khác — muốn CI chạy trên PR này thì dùng PAT/GitHub App token.
+# Rule: rules/_global/git-safety.mdc § 1.4. Đổi tên nhánh nếu project-context.yaml khác master/test.
+name: back-merge master -> test
+on:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  open-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open back-merge PR (skip nếu đã có)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ -n "$(gh pr list --base test --head master --state open --json number -q '.[].number')" ]; then
+            echo "Back-merge PR đã mở"; exit 0
+          fi
+          gh pr create --base test --head master \
+            --title "back-merge: master -> test (${GITHUB_SHA::7})" \
+            --body "Tự động: đồng bộ master về test sau release/hotfix. Có conflict → resolve trên nhánh \`temp/back-merge-<ngày>\` tạo từ master, KHÔNG sửa trực tiếp test."

@@ -1,0 +1,23 @@
+# Copy vào .github/workflows/branch-flow.yml của project. Đặt job này là required check trong branch protection.
+# Chặn: PR chứa code của test, PR vào master không phải từ release/* hoặc hotfix/*.
+# Rule: rules/_global/git-safety.mdc. Đổi tên nhánh nếu project-context.yaml khác master/test.
+name: branch-flow
+on:
+  pull_request:
+    branches: [master, test, 'release/**']
+jobs:
+  branch-flow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # script cần lịch sử đầy đủ của master/test
+      - name: PR vào master chỉ từ release/* hoặc hotfix/*
+        if: github.base_ref == 'master'
+        run: |
+          case "${{ github.head_ref }}" in
+            release/*|hotfix/*) ;;
+            *) echo "::error::PR vào master phải từ release/* hoặc hotfix/* (đang là ${{ github.head_ref }})"; exit 1 ;;
+          esac
+      - name: Nhánh không chứa code của test
+        run: bash scripts/validate-branch-flow.sh

@@ -231,5 +231,8 @@ Lệnh này sẽ kích hoạt tuần tự:
 Để tránh làm hỏng các môi trường quan trọng (Production/Staging), framework thiết lập chốt chặn cứng:
 *   **Nhánh bảo vệ:** `master`, `main`, và `test`.
 *   **Quy định:** Agent và Developer **tuyệt đối không được phép commit trực tiếp** lên các nhánh này.
-*   Mọi thay đổi bắt buộc phải được thực hiện trên nhánh tính năng mới (checkout từ nhánh chính) và đưa qua Pull Request để hệ thống CI/CD kiểm duyệt trước khi merge.
-*   **Enforcement:** Git Hook `pre-commit` sẽ chặn đứng (exit 1) ngay lập tức mọi nỗ lực commit trực tiếp lên các nhánh này ở máy local của bạn.
+*   Mọi nhánh làm việc **tạo từ `master`**, đưa qua Pull Request.
+*   **Luồng:** `feature/*` → PR vào `test` (QC sớm) → được chốt thì merge vào `release/vX.Y.Z` (cắt từ `master`) → PR vào `master`. `test` là nhánh nháp, **không bao giờ merge `test` lên `master`** hay vào nhánh feature.
+*   **Back-merge:** mỗi lần `master` đổi (release/hotfix) → PR `master` → `test` (tự động bằng `templates/ci/back-merge.yml`).
+*   **Enforcement:** hook `pre-commit` chặn commit trực tiếp; `scripts/validate-branch-flow.sh` (trong `governance-check.sh`, CI: `templates/ci/branch-flow.yml`) chặn nhánh chứa code của `test` và cảnh báo `test` thiếu code `master`.
+*   Quy ước: `rules/_global/git-safety.mdc` · Thủ tục (conflict, cắt release, gỡ feature lỗi): skill `git-workflow`.

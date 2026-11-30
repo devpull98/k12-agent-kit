@@ -64,6 +64,7 @@ bug-flow (classify) → debugging/tdd (repro & sửa lỗi) → code-review → 
 
 - Commit/PR ghi `[hotfix]`
 - Bắt buộc: test tái hiện + sửa lỗi + rollback plan trong shipping
+- Nhánh `hotfix/*` từ `master`; merge xong → back-merge `master` → `test` (skill `git-workflow`)
 
 ## Gates & signals
 

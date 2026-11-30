@@ -26,6 +26,7 @@ run() {
 
 run "Skill graph" bash "$ROOT/scripts/validate-skill-graph.sh"
 run "Stack rules" bash "$ROOT/scripts/validate-stack.sh"
+run "Branch flow" bash "$ROOT/scripts/validate-branch-flow.sh"
 run "Work items" bash "$ROOT/scripts/validate-work-items.sh" ${BASE:+"$BASE"}
 run "Spec clarity" bash "$ROOT/scripts/validate-spec-clarity.sh"
 run "SDD gate" bash "$ROOT/scripts/validate-sdd-gate.sh" ${BASE:+"$BASE"}

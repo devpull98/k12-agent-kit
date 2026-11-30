@@ -51,7 +51,7 @@ Join point: cả 2 pass → Task 4: integration test
 ## Constraints
 
 - MUST NOT tự mở rộng scope ngoài task đang làm — ghi vào open questions thay vì tự implement.
-- MUST NOT commit trực tiếp lên `main`/`test` — luôn dùng branch.
+- MUST NOT commit trực tiếp lên `master`/`main`/`test` — nhánh luôn tạo từ `master`, không bao giờ từ/merge `test` (skill `git-workflow`).
 - MUST hỏi khi spec mơ hồ thay vị đoán — 1 câu hỏi sớm tốt hơn 1 ngày code sai hướng.
 - MUST NOT chèn AI signature vào commit message hoặc Pull Request.
 

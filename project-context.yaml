@@ -21,6 +21,11 @@ domains:
 #   lms-api: { stack: spring, domain: lms }
 #   k12-product-api: { stack: nodejs, domain: products }
 
+# --- Git branch flow (rules/_global/git-safety.mdc, scripts/validate-branch-flow.sh) ---
+git:
+  production_branch: master   # nguồn sự thật, mọi nhánh tạo từ đây
+  integration_branch: test    # nhánh nháp QC (team khác gọi dev) — không bao giờ promote
+
 # --- Work items (rules/_global/work-items.mdc) ---
 # Registry module: docs/modules.yaml (templates/modules.template.yaml)
 # work_items_strict: false   # giai đoạn migrate: package thiếu frontmatter chỉ WARN (mặc định true)

@@ -1,23 +1,57 @@
-# Git Safety — k12-backend-java
+# Git Safety & Branch Flow
 
-**Status:** ENFORCED | **Owner:** Tech Lead | **Since:** 2026-07-04
+**Status:** ENFORCED | **Owner:** Tech Lead | **Since:** 2026-07-04 | **Flow rev:** 2026-11-30
+
+Thủ tục (cắt release, back-merge, gỡ feature lỗi) nằm ở skill `git-workflow` — rule này chỉ giữ quy ước.
 
 ---
 
-## Rule: No Direct Commits to master / test
+## 1. Nguyên tắc cốt lõi
 
-### MUST NOT
-- Commit directly to `master` branch
-- Commit directly to `test` branch
-- Push to `master`/`test` without PR review
-- Use `git push --force` on `master`/`test`
-- Use `git reset --hard` on shared branches
-- Skip pre-commit hooks with `--no-verify`
-- Amend merged commits
+1. **`master` là nguồn sự thật duy nhất.** Mọi `feature/*`, `bugfix/*`, `hotfix/*`, `release/*` **tạo từ `master` mới nhất** — cấm tạo từ `test`.
+2. **`test` là nhánh nháp tích hợp, không bao giờ được promote.** Cấm merge `test` vào `master`/`release/*`, cấm merge/pull `test` vào nhánh feature.
+3. **`release/*` gom có chọn lọc** các feature đã pass trên `test` → lên `master`. Feature lỗi phút chót = không merge vào release, không revert lắt nhắt.
+4. **Back-merge bắt buộc:** mỗi lần `master` thay đổi (release, hotfix) → PR `master` → `test` ngay trong ngày. Thiếu bước này = `test` thiếu code của `master`.
+5. **Nhánh sống ngắn:** feature ≤ 3–5 ngày, PR ~≤ 300 dòng thay đổi (> 1000 → bắt buộc tách). Việc chưa xong mà cần lên master → bọc **feature flag**, không giữ nhánh dài.
 
-### MUST
+> Tên nhánh tích hợp mặc định là `test` (team khác gọi `dev`). Đổi qua `git.integration_branch` trong `project-context.yaml`; nhánh production qua `git.production_branch` (mặc định `master`).
 
-**1. Create branch following Enterprise Git Branch Naming Convention:**
+## 2. Vai trò nhánh
+
+| Nhánh | Tạo từ | Nhận code từ | Đi tiếp tới | Deploy |
+|-------|--------|--------------|-------------|--------|
+| `master` | — | PR từ `release/*`, `hotfix/*` | back-merge → `test` | Production (tag `vX.Y.Z`) |
+| `test` | — | PR từ `feature/*`, `bugfix/*`, `temp/*`, back-merge từ `master` | **không đi đâu** | Dev/QC env |
+| `feature/*`, `bugfix/*` | `master` | commit của dev | PR → `test` (QC sớm) **và** → `release/*` khi được chốt | — |
+| `release/vX.Y.Z` | `master` (ngày chốt) | merge các `feature/*` đã duyệt + fix nhỏ | PR → `master` | Staging/UAT |
+| `hotfix/*` | `master` | commit sửa lỗi | PR → `master`, rồi back-merge | Production |
+| `temp/<KEY>-to-test` | `feature/*` | merge `test` để giải conflict | PR → `test`, xoá sau đó | — |
+
+### Hướng merge bị CẤM (script `validate-branch-flow.sh` chặn)
+- `test` → `master` / `release/*` / `feature/*` / `hotfix/*` (kéo code nháp của người khác lên production).
+- Tạo nhánh làm việc từ `test`.
+
+### Chiến lược merge
+- Vào `release/*` và `master`: **Create a merge commit** (`--no-ff`) — mỗi feature là 1 merge commit, `git revert -m 1` gỡ được nguyên feature. Không squash ở 2 nhánh này.
+- Vào `test`: tùy (squash được) — `test` không bao giờ promote.
+- Release có tag semver `vX.Y.Z` + entry `CHANGELOG.md` (skill `shipping`).
+
+## 3. Commit
+
+- Atomic: 1 commit = 1 thay đổi logic, test xanh tại commit đó. Không trộn format/refactor với behavior.
+- Message: `<type>: <mô tả>` (`feat|fix|refactor|test|docs|build|ci|perf|revert`), body giải thích **vì sao**. Cấm message mơ hồ (`fix`, `update`, `misc`).
+- Không commit secret, build output, `.env`.
+
+## 4. MUST NOT
+- Commit/push thẳng lên `master`, `main`, `test` — mọi thứ qua PR có review.
+- Merge `test` vào bất kỳ nhánh nào khác (xem bảng cấm).
+- `git push --force` / `git reset --hard` trên nhánh chung (`master`, `test`, `release/*`).
+- Bỏ hook bằng `--no-verify`; amend commit đã merge.
+- Merge lại nhánh feature từng bị revert trên `master` mà không revert-the-revert trước (Git sẽ bỏ qua code cũ — xem skill `git-workflow`).
+
+## 5. Đặt tên nhánh
+
+**Create branch following Enterprise Git Branch Naming Convention:**
 
 ### Naming Format
 ```text
@@ -52,6 +86,7 @@ release/v2.8.0
 | release | Chuẩn bị phát hành phiên bản mới. |
 | revert | Hoàn tác một thay đổi đã merge. |
 | spike | Proof of Concept (PoC), nghiên cứu hoặc thử nghiệm kỹ thuật. |
+| temp | Nhánh tạm `temp/<KEY>-to-test` tạo từ feature để giải conflict với `test`. Chỉ merge vào `test`, xoá ngay sau đó. |
 
 ### Ticket ID
 Nếu sử dụng Jira hoặc hệ thống quản lý công việc:
@@ -86,7 +121,7 @@ Mỗi branch chỉ phục vụ **một mục tiêu duy nhất**. Không trộn n
 Không sử dụng Ticket ID. Ví dụ: `release/v1.0.0`, `release/v2.5.3`.
 
 ### Hotfix Branch
-Luôn tạo từ Production hoặc Release branch. Ví dụ: `hotfix/K12-1500-fix-payment-timeout`.
+Luôn tạo từ `master` (code đang chạy Production). Merge xong → back-merge `master` → `test`. Ví dụ: `hotfix/K12-1500-fix-payment-timeout`.
 
 ### Spike Branch
 Chỉ dùng để nghiên cứu hoặc PoC. Không merge trực tiếp vào Production. Ví dụ: `spike/redis-streams`.
@@ -109,91 +144,32 @@ Tên branch chỉ nên chứa: `a-z`, `0-9`, `-`, `/`. Không sử dụng ký t�
 - [ ] Không sử dụng các từ chung chung hoặc type không rõ nghĩa (như `chore`).
 
 
-**2. Commit on feature branch:**
-```bash
-git add <files>
-git commit -m "message"
-# Commit multiple times if needed — squash before merge if required
-```
-
-**3. Push with upstream tracking:**
-```bash
-git push -u origin feature/JIRA-123-trophy-lag-fix
-```
-
-**4. Create Pull Request:**
-- Title: Concise (<70 chars)
-- Description: What + Why + Testing
-- Assign reviewers (at least 1 Tech Lead/Senior Dev)
-
-**5. After approval, merge:**
-```bash
-# Via GitHub UI preferred (preserves commit history)
-# OR: git merge --no-ff feature/JIRA-123-trophy-lag-fix
-# Then: git push origin master
-```
-
-**6. Delete feature branch:**
-```bash
-git branch -d feature/JIRA-123-trophy-lag-fix
-git push origin --delete feature/JIRA-123-trophy-lag-fix
-```
-
 ---
 
-## Why This Rule
+## 6. Enforcement
+
+| Lớp | Chặn gì |
+|-----|---------|
+| `scripts/hooks/pre-commit` | Commit trực tiếp trên `master`/`main`/`test` |
+| `scripts/validate-branch-flow.sh` (trong `governance-check.sh`, chạy ở CI cho mọi PR) | Nhánh hiện tại chứa merge commit của `test` (tạo từ `test` hoặc đã pull `test` vào) → **FAIL**. `test` thiếu commit của `master` (quên back-merge) → **WARN** liệt kê commit |
+| `templates/ci/back-merge.yml` | Tự mở PR `master` → `test` mỗi lần `master` có push |
+| Branch protection (GitHub/GitLab) | Push thẳng vào `master`/`test`; PR vào `master` phải từ `release/*` hoặc `hotfix/*` |
+
+### Agent behavior
+- Đang ở `master`/`main`/`test` và sắp commit → **STOP**, tạo nhánh từ `master`: `git switch -c feature/<KEY>-<desc> origin/master`.
+- Gặp conflict khi PR vào `test` → KHÔNG merge `test` vào feature; dùng `temp/*` theo skill `git-workflow`.
+- Agent không tự merge PR vào `master`/`release/*`/`test`.
+
+## Why
 
 | Risk | Impact | Mitigation |
 |------|--------|-----------|
-| Direct commit to master | Breaks CI/CD, auto-deploy, other devs | Branch → review gate |
-| Force push | Loses commits, breaks shared history | Prohibit --force |
-| Skipped hooks | Broken build, failed tests pushed | Enforce hooks |
-| No code review | Silent bugs, security issues | PR review mandatory |
+| Merge `test` → `master` | Code nháp/chưa duyệt lên Production | `test` không promote; release cắt từ `master` |
+| Nhánh tạo từ `test` | Feature kéo theo code rác của người khác | Nhánh luôn từ `master` + script chặn |
+| Quên back-merge | `test` thiếu code `master`, QC test sai bản | PR tự động + WARN drift |
+| Squash vào master | Không gỡ được 1 feature riêng | Merge commit `--no-ff` |
+| Force push | Mất commit, vỡ lịch sử chung | Cấm trên nhánh chung |
 
 ---
 
-## Exceptions
-
-**Only with explicit Tech Lead approval (document in exceptions table):**
-- Hotfix directly to master (must have test coverage, must create PR after)
-- Emergency rollback (document reason + timestamp)
-
----
-
-## Enforcement
-
-### Agent Behavior
-- If `git status` shows `On branch master` or `On branch test` **and** unstaged changes → **STOP**
-- Print: "⛔ Direct commit to master/test prohibited. Run: `git checkout -b feature/<ticket>-<desc>`"
-- Do NOT proceed with `git add` or `git commit`
-
-### CI/CD
-- Master/test push without PR: **REJECTED** by branch protection
-- Commit without pre-commit hooks: **BLOCKED** (husky / git hooks)
-
----
-
-## Quick Reference
-
-```bash
-# Current branch?
-git branch -v
-
-# Wrong branch? Create feature branch instead:
-git checkout -b feature/JIRA-123-fix
-
-# Want to preserve commits? Cherry-pick or rebase:
-git cherry-pick <commit-hash>
-
-# Already committed to master? (Oops!)
-git reset HEAD~1                    # Undo last commit, keep changes
-git checkout -b feature/JIRA-123    # Create feature branch
-git commit -m "..."                 # Commit to feature
-git push -u origin feature/...      # Push feature branch
-git checkout master
-git reset --hard origin/master      # Reset master to origin
-```
-
----
-
-**Last Updated:** 2026-07-04 | **Related:** CLAUDE.md § Git safety, docs/principles.md § 8
+**Last Updated:** 2026-11-30 | **Related:** skill `git-workflow`, `docs/principles.md` § 8

@@ -7,7 +7,7 @@
 | `rules/` | **Static knowledge** — WHAT | Conventions, patterns, baselines. `_global/`, `{stack}/`, `_template/`, `_examples/` |
 | `skills/` | **Execution knowledge** — HOW | Quy trình + checklist. Tham chiếu rule qua `requires_rules` |
 | `workflows/` | **Navigation** — WHEN & NEXT | `canonical-flow.md` là single source of truth |
-| `scripts/` | **Governance runtime** — ENFORCE | validate-trace, validate-sdd-gate, validate-spec-clarity, validate-stack, validate-skill-graph, validate-context-state, governance-check |
+| `scripts/` | **Governance runtime** — ENFORCE | validate-trace, validate-sdd-gate, validate-spec-clarity, validate-stack, validate-skill-graph, validate-context-state, validate-branch-flow, governance-check |
 | `agents/` | **Personas** — WHO | Vai trò và output format |
 | `templates/` | **Artifact scaffolds** | Spec, BDD, PR template, ... |
 | `router.yaml` | **Intent routing** | intent → skill, strict-first + fallback |
@@ -51,6 +51,7 @@ bash scripts/governance-check.sh          # all checks (gồm cả 2 check dư�
 bash scripts/validate-sdd-gate.sh         # code ↔ spec
 bash scripts/validate-spec-clarity.sh     # spec không còn [NEEDS CLARIFICATION]
 bash scripts/validate-work-items.sh       # frontmatter work item, module registry, cấm file legacy mới
+bash scripts/validate-branch-flow.sh      # nhánh không chứa code test; test không thiếu code master
 bash scripts/validate-trace.sh            # BDD ↔ @trace
 bash scripts/validate-stack.sh            # stack rules exist
 bash scripts/validate-skill-graph.sh      # router/on_success trỏ tới skill tồn tại (bắt dangling ref)
@@ -113,7 +114,7 @@ Sau khi skill hoàn thành, agent **chỉ patch state trong frontmatter `_contex
 
 ## Nguyên tắc bất biến
 
-- AI Agent **TUYỆT ĐỐI KHÔNG** được chủ động commit hoặc đẩy mã nguồn trực tiếp lên các nhánh bảo vệ (`master`, `main`, `test`). Mọi thay đổi bắt buộc phải được thực hiện trên nhánh tính năng mới (checkout từ nhánh chính) và đưa qua Pull Request.
+- AI Agent **TUYỆT ĐỐI KHÔNG** được chủ động commit hoặc đẩy mã nguồn trực tiếp lên các nhánh bảo vệ (`master`, `main`, `test`). Mọi thay đổi bắt buộc phải được thực hiện trên nhánh mới **tạo từ `master`** và đưa qua Pull Request. `test` là nhánh nháp — không bao giờ merge `test` lên `master` hay vào nhánh feature; sau mỗi lần `master` đổi phải back-merge `master` → `test` (`rules/_global/git-safety.mdc`, skill `git-workflow`).
 - Rule không chứa workflow/step-by-step.
 - Skill không hardcode convention — luôn qua `requires_rules`.
 - Workflow không chứa logic theo stack — tham chiếu `canonical-flow.md`.

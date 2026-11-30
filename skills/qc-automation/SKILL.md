@@ -16,7 +16,7 @@ Chạy pipeline QC độc lập với dev — từ BDD spec đến automated tes
 # Inputs
 - BDD spec đã duyệt (file `.feature` với UC-ID + SC-ID)
 - Tech design doc (nếu có — để hiểu API contract)
-- Code đã được dev merge (hoặc branch để test)
+- Code đã được dev merge vào `test` (QC sớm) hoặc nằm trong `release/*` trên Staging (nghiệm thu) — xem `rules/_global/git-safety.mdc`
 - Stack test-patterns rules
 
 # Steps

@@ -21,7 +21,7 @@ on_failure: [debugging, writing-plans]
 | **subagent** | Standard track, ≥4 task, hoặc task chạm nhiều module | Đắt hơn — review sau MỖI task, chất lượng cao nhất |
 
 # Setup (bắt buộc)
-1. **Branch an toàn** (`rules/_global/git-safety`): KHÔNG làm trên `main/master/test`. Tạo `feat/<KEY>-<slug>` (hoặc git worktree `../<repo>-<KEY>` khi cần chạy song song nhiều package). Ghi base SHA.
+1. **Branch an toàn** (`rules/_global/git-safety`): KHÔNG làm trên `main/master/test`. Tạo `feature/<KEY>-<slug>` **từ `origin/master`** (không từ `test`; skill `git-workflow`) (hoặc git worktree `../<repo>-<KEY>` khi cần chạy song song nhiều package). Ghi base SHA.
 2. **Baseline sạch**: chạy test suite trước khi đụng code. Baseline đỏ → dừng, báo user (không trộn lỗi cũ với lỗi mới).
 3. Đọc `_context.md` → `plan.md` → spec anchor. Tạo todo cho MỖI task `T0xx`.
 4. **Ledger**: dùng `docs/work/<KEY>-<slug>/note.md` (progress-logging) làm recovery record — context chat không sống qua compaction, ledger thì có.
