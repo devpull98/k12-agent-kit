@@ -7,7 +7,7 @@
 | `rules/` | **Static knowledge** — WHAT | Conventions, patterns, baselines. `_global/`, `{stack}/`, `_template/`, `_examples/` |
 | `skills/` | **Execution knowledge** — HOW | Quy trình + checklist. Tham chiếu rule qua `requires_rules` |
 | `workflows/` | **Navigation** — WHEN & NEXT | `canonical-flow.md` là single source of truth |
-| `scripts/` | **Governance runtime** — ENFORCE | validate-trace, validate-sdd-gate, validate-spec-clarity, validate-stack, validate-skill-graph, validate-context-state, validate-branch-flow, governance-check |
+| `scripts/` | **Governance runtime** — ENFORCE | validate-trace, validate-sdd-gate, validate-spec-clarity, validate-stack, validate-skill-graph, validate-context-state, validate-branch-flow, governance-check, audit-branch-flow |
 | `agents/` | **Personas** — WHO | Vai trò và output format |
 | `templates/` | **Artifact scaffolds** | Spec, BDD, PR template, ... |
 | `router.yaml` | **Intent routing** | intent → skill, strict-first + fallback |
@@ -52,6 +52,7 @@ bash scripts/validate-sdd-gate.sh         # code ↔ spec
 bash scripts/validate-spec-clarity.sh     # spec không còn [NEEDS CLARIFICATION]
 bash scripts/validate-work-items.sh       # frontmatter work item, module registry, cấm file legacy mới
 bash scripts/validate-branch-flow.sh      # nhánh không chứa code test; test không thiếu code master
+# Ngoài gate (chỉ đọc, chạy khi áp dụng/kiểm định kỳ): bash scripts/audit-branch-flow.sh — project đã áp dụng branch flow đủ chưa
 bash scripts/validate-trace.sh            # BDD ↔ @trace
 bash scripts/validate-stack.sh            # stack rules exist
 bash scripts/validate-skill-graph.sh      # router/on_success trỏ tới skill tồn tại (bắt dangling ref)

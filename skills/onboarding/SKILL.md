@@ -43,8 +43,8 @@ Tự động hóa hoàn toàn quy trình onboarding của lập trình viên và
         ```
 4b. **Branch flow (`rules/_global/git-safety.mdc`):**
     *   Hỏi user: *"Nhánh production là `master` hay `main`? Nhánh tích hợp để QC tên gì (`test`/`dev`)?"* → điền block `git:` (`production_branch`, `integration_branch`) trong `project-context.yaml`.
-    *   Copy từ kit (plugin root) vào repo project: `scripts/validate-branch-flow.sh` (+ `scripts/governance-check.sh` nếu dùng full gate), `templates/ci/branch-flow.yml` → `.github/workflows/branch-flow.yml`, `templates/ci/back-merge.yml` → `.github/workflows/back-merge.yml`. Repo không dùng GitHub Actions → báo user tự chuyển sang CI của họ, không bịa cấu hình.
-    *   Kiểm nhánh tích hợp: `git fetch origin` rồi chạy `bash scripts/validate-branch-flow.sh`.
+    *   Copy từ kit (plugin root) vào repo project: `scripts/validate-branch-flow.sh`, `scripts/audit-branch-flow.sh` (+ `scripts/governance-check.sh` nếu dùng full gate), `templates/ci/branch-flow.yml` → `.github/workflows/branch-flow.yml`, `templates/ci/back-merge.yml` → `.github/workflows/back-merge.yml`. Repo không dùng GitHub Actions → báo user tự chuyển sang CI của họ, không bịa cấu hình.
+    *   Kiểm tổng thể: `git fetch origin --prune` rồi chạy `bash scripts/audit-branch-flow.sh` (chỉ đọc) — báo user từng mục ✗/⚠.
         - Chưa có nhánh tích hợp → **hỏi user** trước khi tạo (`git push origin origin/<production>:refs/heads/<integration>`), không tự push.
         - WARN "thiếu N commit" → hướng dẫn back-merge 1 lần qua PR (skill `git-workflow` E), không tự merge.
     *   Việc chỉ user làm được (agent KHÔNG làm, chỉ liệt kê trong báo cáo): bật branch protection cho production + tích hợp (bắt buộc PR, ≥1 review, cấm push thẳng/force push), đặt job `branch-flow` là required check, tạo secret `BACK_MERGE_TOKEN` nếu muốn bot back-merge thẳng.
@@ -62,4 +62,4 @@ Tự động hóa hoàn toàn quy trình onboarding của lập trình viên và
 - Thư mục rules stack `rules/{stack}/` chứa các files `.mdc` mẫu.
 - Git Hooks đã được cài đặt và liên kết (symlinked).
 - File `CLAUDE.md` cấu hình sẵn các lệnh build/test cho Agent.
-- Branch flow: block `git:` trong `project-context.yaml`, `scripts/validate-branch-flow.sh` + 2 workflow CI trong repo, kết quả `validate-branch-flow.sh`, và danh sách việc user cần bật trên GitHub (branch protection, required check, `BACK_MERGE_TOKEN`).
+- Branch flow: block `git:` trong `project-context.yaml`, `scripts/validate-branch-flow.sh` + 2 workflow CI trong repo, kết quả `audit-branch-flow.sh`, và danh sách việc user cần bật trên GitHub (branch protection, required check, `BACK_MERGE_TOKEN`).

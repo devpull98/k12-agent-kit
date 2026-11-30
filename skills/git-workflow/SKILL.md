@@ -1,7 +1,7 @@
 ---
 name: git-workflow
-description: Thủ tục git theo branch flow của kit — tạo nhánh từ master, đưa lên test để QC, giải conflict bằng nhánh temp, cắt release chọn lọc, hotfix, back-merge master → test, gỡ feature lỗi trước/sau khi lên master. Use when tạo nhánh mới, PR vào test bị conflict, chuẩn bị nhánh release, hotfix, test bị thiếu code của master, hoặc cần gỡ 1 feature khỏi release.
-keywords: [git, branch, nhánh, merge, conflict, back-merge, release branch, cắt release, hotfix branch, revert, cherry-pick, thiếu code, lệch nhánh]
+description: Thủ tục git theo branch flow của kit — tạo nhánh từ master, đưa lên test để QC, giải conflict bằng nhánh temp, cắt release chọn lọc, hotfix, back-merge master → test, gỡ feature lỗi trước/sau khi lên master, audit project đã áp dụng flow chưa. Use when tạo nhánh mới, PR vào test bị conflict, chuẩn bị nhánh release, hotfix, test bị thiếu code của master, cần gỡ 1 feature khỏi release, hoặc kiểm tra project (mới/cũ) đã áp dụng branch flow đủ chưa.
+keywords: [git, branch, nhánh, merge, conflict, back-merge, release branch, cắt release, hotfix branch, revert, cherry-pick, thiếu code, lệch nhánh, audit branch flow, kiểm tra quy trình git, áp dụng quy trình git]
 not_for: [deploy/rollout/monitor production — dùng shipping, review nội dung code — dùng code-review]
 on_success: []
 on_failure: [debugging]
@@ -14,7 +14,7 @@ Giữ `master` sạch và `test` không bao giờ thiếu code của `master`. Q
 
 # Inputs
 - Work item ID (`docs/work/<ID>-<slug>/_context.md`) hoặc ticket key
-- Tình huống: bắt đầu task | đưa lên test | release | hotfix | back-merge | gỡ feature
+- Tình huống: bắt đầu task | đưa lên test | release | hotfix | back-merge | gỡ feature | audit project
 
 # Steps
 
@@ -92,9 +92,20 @@ Feature lớn/rủi ro → ưu tiên feature flag để tắt trong vài giây t
 | Đã commit trên master/test local | `git switch -c feature/<KEY>-<desc>` (giữ commit) → `git switch master && git reset --hard origin/master` (chỉ local, chưa push) |
 | test thiếu code master | Chạy E |
 
+## H. Audit project đã áp dụng branch flow chưa (project mới hoặc cũ)
+```bash
+git fetch origin --prune
+bash scripts/audit-branch-flow.sh            # chưa copy vào project → bash <kit-root>/scripts/audit-branch-flow.sh <project-dir>
+```
+Chỉ đọc, không sửa gì. Kiểm: block `git:` trong `project-context.yaml`; `validate-branch-flow.sh`, `governance-check.sh` mới, 2 workflow CI (phát hiện cả bản `branch-flow.yml` cũ có script injection); git hook trên máy; nhánh tích hợp tồn tại + đủ commit của production; **mọi nhánh feature/bugfix/hotfix/release/refactor trên remote** có chứa code của `test` không; nhánh `chore/*`; branch protection + required check `branch-flow` (cần `gh` đã đăng nhập).
+- Báo user nguyên văn danh sách ✗ (FAIL) và ⚠ (WARN) kèm gợi ý sửa của script; ✗ ở mục [3] → sửa theo E (back-merge) hoặc G (tạo lại nhánh sạch). Agent không tự push/merge để sửa — hỏi user.
+- Thứ tự cho project cũ: back-merge 1 lần → làm sạch nhánh bẩn → mới bật `branch-flow` là required check (bật sớm sẽ chặn hết PR đang mở).
+- Không kiểm được từ repo: hook agent `git-guard` trên máy từng người — nhắc cập nhật plugin + mở session mới.
+
 # Verification
 - `bash scripts/validate-branch-flow.sh` pass (không FAIL; WARN drift đã xử lý bằng E).
 - `bash scripts/governance-check.sh` pass trước merge.
+- Audit project (H): `bash scripts/audit-branch-flow.sh` exit 0 (0 FAIL).
 
 # Output
 - Nhánh đúng nguồn, PR đúng đích; release chỉ chứa feature đã chốt; `test` đồng bộ với `master`.

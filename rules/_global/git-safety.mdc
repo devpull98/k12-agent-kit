@@ -158,6 +158,7 @@ Tên branch chỉ nên chứa: `a-z`, `0-9`, `-`, `/`. Không sử dụng ký t�
 | `hooks/git-guard` (Claude Code PreToolUse, Bash/PowerShell) | Agent gõ lệnh sai luồng → chặn TRƯỚC khi chạy: commit/push thẳng nhánh bảo vệ, merge/pull/rebase `test` (trừ `temp/*`), tạo nhánh từ `test`, `--no-verify`, force push `release/*`, `reset --hard` nhánh bảo vệ, `gh pr merge`, `gh pr create` vào `master` không từ `release/*`/`hotfix/*` hoặc thiếu `--base` |
 | `scripts/hooks/pre-commit` | Commit trực tiếp trên `master`/`main`/`test` (người + agent, cần `install-hooks.sh`) |
 | `scripts/validate-branch-flow.sh` (trong `governance-check.sh`, chạy ở CI cho mọi PR) | Nhánh hiện tại chứa merge commit của `test` (tạo từ `test` hoặc đã pull `test` vào) → **FAIL**. `test` thiếu commit của `master` (quên back-merge) → **WARN** liệt kê commit |
+| `scripts/audit-branch-flow.sh` (chỉ đọc, chạy tay/định kỳ — skill `git-workflow` H) | Toàn repo: config, file CI, hook, drift, mọi nhánh làm việc trên remote chứa code `test`, branch protection |
 | `templates/ci/back-merge.yml` | Tự mở PR `master` → `test` mỗi lần `master` có push |
 | Branch protection (GitHub/GitLab) | Push thẳng vào `master`/`test`; PR vào `master` phải từ `release/*` hoặc `hotfix/*` |
 

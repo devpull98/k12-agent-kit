@@ -57,7 +57,7 @@ Luồng: nhánh tạo từ `master` → PR vào `test` để QC → được ch�
    ```
    Repo đã có `test` lệch khỏi `master` → back-merge `master` → `test` 1 lần qua PR trước khi bật check.
 3. **Copy script + CI vào repo project** (CI chạy trong repo project, không đọc được plugin):
-   - `scripts/validate-branch-flow.sh` (và `scripts/governance-check.sh` nếu dùng full gate)
+   - `scripts/validate-branch-flow.sh`, `scripts/audit-branch-flow.sh` (và `scripts/governance-check.sh` nếu dùng full gate)
    - `templates/ci/branch-flow.yml` → `.github/workflows/branch-flow.yml`
    - `templates/ci/back-merge.yml` → `.github/workflows/back-merge.yml`
 4. **Bật chặn trên GitHub** (Settings → Branches) — lớp duy nhất không né được:
@@ -80,6 +80,7 @@ Luồng: nhánh tạo từ `master` → PR vào `test` để QC → được ch�
    - Nếu agent cố tình viết code ngay mà không qua spec, quy tắc bảo vệ của dự án (`rules/_global/sdd-gate.mdc`) sẽ chặn và cảnh báo agent.
 
 4. **Branch flow:**
+   - `git fetch origin --prune && bash scripts/audit-branch-flow.sh` → `0 FAIL` (audit toàn repo, chỉ đọc; project cũ dùng lệnh này để biết còn thiếu gì).
    - `bash scripts/validate-branch-flow.sh` → không FAIL, không WARN "test thiếu N commit".
    - Bảo agent *"merge test vào nhánh này"* → hook `git-guard` phải chặn.
    - Mở PR từ `feature/*` vào `master` → CI `branch-flow` phải đỏ.

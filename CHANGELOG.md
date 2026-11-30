@@ -8,6 +8,8 @@ Theo dõi thay đổi của kit `uniclass-workflow`. Format theo `templates/chan
 ### Added
 - Branch flow `master` → `test` (nháp) → `release/*` → `master` + back-merge bắt buộc: `rules/_global/git-safety.mdc`, skill `git-workflow`, `scripts/validate-branch-flow.sh` (trong governance), hook agent `hooks/git-guard` (PreToolUse), CI mẫu `templates/ci/{branch-flow,back-merge}.yml`, self-test `scripts/tests/`.
 
+- `scripts/audit-branch-flow.sh` (+ self-test): audit chỉ-đọc 1 project đã áp dụng branch flow đủ chưa — config, file CI (bắt cả bản `branch-flow.yml` cũ có script injection), hook, drift, mọi nhánh làm việc trên remote chứa code `test`, branch protection qua `gh`. Skill `git-workflow` mục H; QUICKSTART + onboarding dùng làm bước kiểm.
+
 ### Changed
 - Kit thành bộ base trung lập: bỏ dữ liệu project khỏi kit (demo `UC-LMS-001`, `src/`, `docs/architecture/trophy-system*`, `docs/principles.md` K12, `docs/modules.yaml`); ví dụ trong rule/skill/template đổi sang domain trung lập (order/payment, `PROJ-123`); `project-context.yaml` để `domains: []`; bỏ đường dẫn máy cá nhân (`e:/k12-agent-kit`) trong docs. Convention riêng project chỉ nằm ở `rules/_examples/`.
 

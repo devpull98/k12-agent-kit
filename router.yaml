@@ -132,7 +132,7 @@ routes:
     confidence: strict
 
   - intent: "thao tác git theo branch flow (tạo nhánh, conflict với test, cắt release, hotfix, back-merge, gỡ feature)"
-    keywords: [git, branch, nhánh, conflict, back-merge, backmerge, release branch, cắt release, revert feature, cherry-pick, thiếu code, lệch nhánh, merge test]
+    keywords: [git, branch, nhánh, conflict, back-merge, backmerge, release branch, cắt release, revert feature, cherry-pick, thiếu code, lệch nhánh, merge test, audit branch flow, kiểm tra quy trình git, áp dụng quy trình git]
     skill: git-workflow
     not_for_skills: [shipping, code-review]
     notes: "Quy ước ở rules/_global/git-safety.mdc. Deploy/rollout/monitor → shipping"
