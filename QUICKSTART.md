@@ -42,6 +42,32 @@ bash scripts/hooks/install-hooks.sh
 
 ---
 
+### Bước 5: Áp dụng luồng nhánh (branch flow)
+Luồng: nhánh tạo từ `master` → PR vào `test` để QC → được chốt thì vào `release/vX.Y.Z` (cắt từ `master`) → PR vào `master` → back-merge `master` → `test`. Quy ước: `rules/_global/git-safety.mdc`; thủ tục: skill `git-workflow`.
+
+1. **Khai báo tên nhánh** trong `project-context.yaml`:
+   ```yaml
+   git:
+     production_branch: master   # repo dùng main → main
+     integration_branch: test    # team gọi dev → dev
+   ```
+2. **Tạo nhánh tích hợp từ production** (nếu repo chưa có):
+   ```bash
+   git push origin origin/master:refs/heads/test
+   ```
+   Repo đã có `test` lệch khỏi `master` → back-merge `master` → `test` 1 lần qua PR trước khi bật check.
+3. **Copy script + CI vào repo project** (CI chạy trong repo project, không đọc được plugin):
+   - `scripts/validate-branch-flow.sh` (và `scripts/governance-check.sh` nếu dùng full gate)
+   - `templates/ci/branch-flow.yml` → `.github/workflows/branch-flow.yml`
+   - `templates/ci/back-merge.yml` → `.github/workflows/back-merge.yml`
+4. **Bật chặn trên GitHub** (Settings → Branches) — lớp duy nhất không né được:
+   - `master` và `test`: bắt buộc PR + ≥1 review, cấm push thẳng, cấm force push.
+   - Job `branch-flow` là **required status check**.
+   - Muốn bot tự back-merge mà deploy môi trường test vẫn chạy: tạo secret `BACK_MERGE_TOKEN` (PAT/GitHub App token có quyền push `test`). Không có → workflow chỉ mở PR.
+5. **Cập nhật plugin** trên máy từng người (`/plugin` → cập nhật `uniclass-workflow`, mở session mới) để có hook agent `git-guard`.
+
+---
+
 ## Kiểm tra hoạt động (Smoke Test)
 
 Để đảm bảo mọi cấu hình và quality gate đang hoạt động bình thường, hãy thực hiện kiểm thử khói (smoke test) sau:
@@ -52,6 +78,11 @@ bash scripts/hooks/install-hooks.sh
    - AI agent **không được phép viết code ngay lập tức**.
    - Agent phải tự động nhận diện yêu cầu, kích hoạt skill `brainstorming` để thảo luận hoặc chuyển sang `spec-driven-development` để viết tài liệu đặc tả spec trước.
    - Nếu agent cố tình viết code ngay mà không qua spec, quy tắc bảo vệ của dự án (`rules/_global/sdd-gate.mdc`) sẽ chặn và cảnh báo agent.
+
+4. **Branch flow:**
+   - `bash scripts/validate-branch-flow.sh` → không FAIL, không WARN "test thiếu N commit".
+   - Bảo agent *"merge test vào nhánh này"* → hook `git-guard` phải chặn.
+   - Mở PR từ `feature/*` vào `master` → CI `branch-flow` phải đỏ.
 
 > [!TIP]
 > Nếu agent vẫn trực tiếp sửa code mà không thảo luận hay viết spec:
