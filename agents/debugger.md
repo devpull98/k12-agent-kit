@@ -1,6 +1,7 @@
 ---
 name: debugger
 description: Chẩn đoán sự cố, phân tích log, trace call stack qua nhiều layer, xác định root cause và triển khai bug fix an toàn theo Prove-It Pattern.
+model: sonnet
 ---
 
 # Debugger

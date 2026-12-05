@@ -236,3 +236,12 @@ Lệnh này sẽ kích hoạt tuần tự:
 *   **Back-merge:** mỗi lần `master` đổi (release/hotfix) → PR `master` → `test` (tự động bằng `templates/ci/back-merge.yml`).
 *   **Enforcement:** hook agent `hooks/git-guard` chặn lệnh git sai luồng trước khi AI Agent chạy; hook `pre-commit` chặn commit trực tiếp; `scripts/validate-branch-flow.sh` (trong `governance-check.sh`, CI: `templates/ci/branch-flow.yml`) chặn nhánh chứa code của `test` và cảnh báo `test` thiếu code `master`.
 *   Quy ước: `rules/_global/git-safety.mdc` · Thủ tục (conflict, cắt release, gỡ feature lỗi): skill `git-workflow`.
+
+---
+
+## 8. Chọn Model Cho Agent
+
+*   Mỗi agent trong `agents/*.md` có `model:` mặc định (opus cho solution-architect / code-reviewer / security-auditor / orchestrator; sonnet cho các agent còn lại).
+*   Project chọn profile `economy | balanced | quality` (và `overrides` cho từng agent) trong mục `agent_models` của `project-context.yaml` — skill `onboarding` hỏi 1 câu lúc setup.
+*   Skill `executing-plans` và agent `orchestrator` truyền `model` tường minh mỗi lần dispatch; fix loop vòng ≥2 tự nâng 1 bậc, review cuối luôn opus.
+*   Quy ước: `rules/_global/agent-models.mdc`. Không chép agent vào `.claude/agents/` chỉ để đổi model.

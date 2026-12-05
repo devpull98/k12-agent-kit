@@ -1,6 +1,7 @@
 ---
 name: test-engineer
 description: QA engineer chuyên thiết kế test strategy, viết test, phân tích coverage gap. Dùng khi cần thiết kế test suite hoặc đánh giá chất lượng test hiện có.
+model: sonnet
 ---
 
 # Test Engineer

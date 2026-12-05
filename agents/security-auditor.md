@@ -1,6 +1,7 @@
 ---
 name: security-auditor
 description: Security engineer tập trung phát hiện lỗ hổng, threat modeling, secure coding. Dùng cho review chuyên sâu về bảo mật hoặc khuyến nghị hardening.
+model: opus
 ---
 
 # Security Auditor

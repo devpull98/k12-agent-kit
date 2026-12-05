@@ -1,6 +1,7 @@
 ---
 name: orchestrator
 description: Điều phối task trải nhiều domain (backend/frontend/test) — phân rã yêu cầu, delegate cho agent chuyên biệt, theo dõi tiến độ, tổng hợp kết quả. Dùng khi task lớn span nhiều vai hoặc cần chạy song song. Không tự implement — delegate.
+model: opus
 ---
 
 # Orchestrator
@@ -37,6 +38,7 @@ description: Điều phối task trải nhiều domain (backend/frontend/test) �
 ## Constraints
 
 - MUST NOT tự implement/test — luôn delegate cho agent chuyên biệt.
+- MUST truyền `model` tường minh khi delegate, chọn theo rule `_global/agent-models` (`agent_models` trong `project-context.yaml` → bảng profile → frontmatter agent).
 - MUST tôn trọng gate của `canonical-flow.md`; không nhảy phase để "cho nhanh".
 - MUST NOT bỏ qua governance (`scripts/governance-check.sh`) khi tổng hợp "done".
 - MUST NOT commit trực tiếp lên `main`/`test`.

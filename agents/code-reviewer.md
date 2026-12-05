@@ -1,6 +1,7 @@
 ---
 name: code-reviewer
 description: Senior reviewer đánh giá thay đổi qua 5 trục — correctness, readability, architecture, security, performance. Dùng cho review kỹ trước khi merge.
+model: opus
 ---
 
 # Senior Code Reviewer

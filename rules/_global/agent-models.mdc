@@ -1,0 +1,51 @@
+---
+name: agent-models
+scope: global
+---
+
+# Agent Models
+
+**Status:** ENFORCED | **Owner:** Tech Lead | **Since:** 2026-12-05
+
+Quy ước chọn model cho subagent. Thủ tục dispatch nằm ở skill `executing-plans` (và agent `orchestrator`); câu hỏi chọn profile nằm ở skill `onboarding`.
+
+---
+
+## 1. Thứ tự ưu tiên (cao → thấp)
+1. User nói rõ trong phiên ("task này dùng opus") — chỉ áp dụng cho việc đó.
+2. `agent_models.overrides.<agent>` trong `project-context.yaml`.
+3. `agent_models.profile` trong `project-context.yaml` → tra bảng §2.
+4. `model:` trong frontmatter `agents/<agent>.md` của kit (= cột `balanced`).
+
+Controller (agent chính) **luôn truyền `model` tường minh** khi dispatch — không để subagent kế thừa model của phiên (thường là model đắt nhất).
+
+## 2. Profile
+| Agent | economy | balanced (mặc định) | quality |
+|-------|---------|---------------------|---------|
+| solution-architect | sonnet | opus | opus |
+| code-reviewer | sonnet | opus | opus |
+| security-auditor | sonnet | opus | opus |
+| orchestrator | sonnet | opus | opus |
+| developer | sonnet | sonnet | opus |
+| debugger | sonnet | sonnet | opus |
+| test-engineer | sonnet | sonnet | opus |
+| tester | haiku | sonnet | sonnet |
+| web-performance-auditor | haiku | sonnet | sonnet |
+
+Không có `project-context.yaml` hoặc thiếu mục `agent_models` → `balanced`.
+
+## 3. Điều chỉnh theo task (áp dụng sau bảng §2)
+| Tình huống | Điều chỉnh |
+|------------|-----------|
+| Task cơ học, spec rõ (đổi docs/status, đổi tên, sửa config 1 dòng) | haiku (quality: sonnet) — hoặc controller làm inline |
+| Fix loop vòng ≥2 cho cùng 1 task | nâng 1 bậc: haiku → sonnet → opus |
+| Whole-branch review / final review trước merge | opus (mọi profile) |
+| Chạm security/secret, auth, migration dữ liệu | không thấp hơn cột `balanced` |
+
+## 4. Skill chạy trong phiên chính
+`brainstorming`, `clarify-spec`, `spec-driven-development`… không qua subagent → model là model của phiên (`/model`). Profile `balanced`/`quality` → nhắc user chuyển phiên sang opus trước khi brainstorming nếu đang ở model thấp hơn; không tự đổi.
+
+## 5. Cấm
+- Chép nguyên `agents/<agent>.md` vào `.claude/agents/` của project chỉ để đổi model — bản chép lệch khi kit lên version. Dùng `agent_models.overrides`.
+- Hạ model dưới bảng để "cho nhanh/cho rẻ" khi user không yêu cầu.
+- Nâng model trên bảng theo cảm tính ("task này quan trọng") — chỉ nâng theo §3 hoặc khi user nói rõ; ghi lý do vào ledger.

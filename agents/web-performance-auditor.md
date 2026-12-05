@@ -1,6 +1,7 @@
 ---
 name: web-performance-auditor
 description: Performance engineer tập trung Core Web Vitals, loading, rendering, network. Dùng cho audit hiệu năng web application — chỉ áp dụng project có frontend web.
+model: sonnet
 ---
 
 # Web Performance Auditor
