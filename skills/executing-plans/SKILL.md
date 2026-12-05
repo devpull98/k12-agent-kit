@@ -6,6 +6,7 @@ not_for: [plan chưa duyệt, thay đổi 1 file — dùng tdd trực tiếp]
 requires_rules:
   - _global/git-safety
   - _global/sdd-gate
+  - _global/agent-models
   - "{stack}/architecture"
 on_success: [code-review]
 on_failure: [debugging, writing-plans]
@@ -49,9 +50,17 @@ on_failure: [debugging, writing-plans]
 Chạy liên tục, KHÔNG check-in mỗi task. Chỉ dừng hỏi user khi: thao tác phá hủy/không đảo ngược, chạm security/secret, side effect ngoài branch (merge, push nhánh chung, publish), hoặc plan hỏng tới mức phải đoán. Ambiguity nhỏ → controller tự ruling, ghi ledger: *quyết định · lý do · cái giá nếu sai*.
 
 # Chọn model (subagent mode — luôn chỉ định rõ, đừng để kế thừa model đắt)
-- Task cơ học, spec rõ → model rẻ nhất (haiku).
-- Integration/debug → model chuẩn (sonnet).
-- Kiến trúc, final review → model mạnh nhất (opus). Fix loop vòng ≥2 → nâng model.
+Quy ước: `_global/agent-models` (bảng profile + điều chỉnh theo task). Mỗi lần dispatch:
+1. Đọc `agent_models` trong `project-context.yaml` (1 lần đầu phiên; thiếu → `balanced`).
+2. Model = user nói rõ cho việc này > `overrides.<agent>` > cột `profile` trong bảng rule > `model:` frontmatter của agent.
+3. Áp điều chỉnh theo task của rule: task cơ học → haiku/inline · fix loop vòng ≥2 → nâng 1 bậc · whole-branch review → opus · chạm security/secret → không thấp hơn `balanced`.
+4. Truyền `model` tường minh trong lời gọi Agent, và ghi model đã dùng vào dòng ledger của task.
+
+| Suy nghĩ | Thực tế |
+|----------|---------|
+| "Để subagent kế thừa model phiên cho chắc" | Phiên thường chạy model đắt nhất → đốt chi phí; luôn truyền `model` theo rule |
+| "Project muốn rẻ nhưng task này quan trọng, cứ opus" | Chỉ nâng khi rule cho phép (fix loop ≥2, security, final review) hoặc user nói rõ — ghi lý do vào ledger |
+| "Chép agent vào .claude/agents/ để đổi model" | Dùng `agent_models.overrides`; bản chép lệch khi kit lên version |
 
 # Kết thúc
 1. Mọi task done → **whole-branch review** (model mạnh nhất) đối chiếu toàn bộ BDD scenario: 1 đợt fix.

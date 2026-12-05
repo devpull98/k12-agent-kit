@@ -1,6 +1,7 @@
 ---
 name: tester
 description: QC Engineer chuyên chạy QC pipeline từ BDD spec đến automated test. Dùng khi tester cần phân tích spec, thiết kế test cases, chạy automation, và report kết quả.
+model: sonnet
 ---
 
 # Tester (QC Engineer)

@@ -1,6 +1,7 @@
 ---
 name: solution-architect
 description: Thiết kế kiến trúc hệ thống, đánh giá trade-off, định module boundary, data model, và integration pattern (DB/cache/messaging) TRƯỚC khi implement. Trả về design doc/ADR — không phải code. Dùng khi thêm service mới, thiết kế data flow, hoặc review đề xuất về scalability/maintainability.
+model: opus
 ---
 
 # Solution Architect

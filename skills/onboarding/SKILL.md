@@ -6,6 +6,7 @@ on_success: [product-discovery]
 on_failure: [brainstorming]
 requires_rules:
   - _global/git-safety
+  - _global/agent-models
 ---
 
 # Purpose
@@ -32,6 +33,16 @@ Tự động hóa hoàn toàn quy trình onboarding của lập trình viên và
         2. *"Công cụ chạy QC tự động của dự án là gì? (Playwright / Cypress / Postman / Selenium)?"*
         3. *"Các phân vùng domain nghiệp vụ chính bạn đang phụ trách trong dự án này là gì (ví dụ: order, payment, user)?"*
     *   Nhận phản hồi từ người dùng và điền chính xác các giá trị này vào `default_role`, `qc_stack`, và `domains` của file `project-context.yaml`.
+2b. **Model cho subagent (`agent_models`, rule `_global/agent-models`):**
+    *   Đề xuất trước 1 profile từ tín hiệu repo, rồi hỏi user xác nhận (1 câu, multiple choice, đề xuất đứng đầu):
+        | Tín hiệu | Đề xuất |
+        |----------|---------|
+        | Có auth/payment/dữ liệu cá nhân, hoặc ≥5 module / monorepo | `balanced` |
+        | Repo nhỏ, prototype, tool nội bộ | `economy` |
+        | User nói ưu tiên chất lượng hơn chi phí (core platform, migration lớn) | `quality` |
+    *   Câu hỏi: *"Model cho agent: **economy** (sonnet/haiku, rẻ nhất) · **balanced** (sonnet làm, opus thiết kế/review/bảo mật) · **quality** (opus gần hết)? Đề xuất: <X> vì <tín hiệu>."*
+    *   Ghi `agent_models.profile`; user muốn ngoại lệ cho agent cụ thể → ghi `agent_models.overrides` (vd `{ developer: opus }`). KHÔNG tạo `.claude/agents/*.md` chỉ để đổi model.
+    *   Nhắc: skill chạy trong phiên chính (brainstorming, clarify-spec…) dùng model của phiên — đổi bằng `/model`.
 3.  **Chuẩn bị Rules Stack:**
     *   Kiểm tra thư mục `rules/{stack}/` xem đã có file `architecture.mdc` chưa.
     *   Nếu chưa có $\rightarrow$ Tự động sao chép các file mẫu `.mdc` từ `rules/_template/` sang thư mục `rules/{stack}/` của dự án và báo cho lập trình viên biết để điền các convention riêng (nếu có).
@@ -58,7 +69,7 @@ Tự động hóa hoàn toàn quy trình onboarding của lập trình viên và
     *   Báo cáo trạng thái setup thành công cho lập trình viên.
 
 # Output
-- File `project-context.yaml` hoàn chỉnh được tạo ở root dự án.
+- File `project-context.yaml` hoàn chỉnh được tạo ở root dự án. Có `agent_models.profile` (+ `overrides` nếu user yêu cầu).
 - Thư mục rules stack `rules/{stack}/` chứa các files `.mdc` mẫu.
 - Git Hooks đã được cài đặt và liên kết (symlinked).
 - File `CLAUDE.md` cấu hình sẵn các lệnh build/test cho Agent.

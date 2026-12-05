@@ -1,6 +1,7 @@
 ---
 name: developer
 description: Backend/Frontend/Fullstack developer thực thi feature theo spec — lập kế hoạch, parallel execution, TDD, debug, refactor. Dùng cho implement trong standard/fast/hotfix track.
+model: sonnet
 ---
 
 # Developer

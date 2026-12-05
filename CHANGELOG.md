@@ -6,6 +6,7 @@ Theo dõi thay đổi của kit `uniclass-workflow`. Format theo `templates/chan
 ## [Unreleased]
 
 ### Added
+- Chọn model cho subagent: `model:` mặc định trong frontmatter 9 agent (opus: solution-architect, code-reviewer, security-auditor, orchestrator; sonnet: còn lại); rule `rules/_global/agent-models.mdc` (thứ tự ưu tiên, bảng profile `economy | balanced | quality`, điều chỉnh theo task); mục `agent_models` trong `project-context.yaml`; `executing-plans` + `orchestrator` truyền `model` tường minh theo rule và ghi vào ledger; `onboarding` bước 2b đề xuất profile từ tín hiệu repo rồi hỏi user. Thay cho việc chép agent vào `.claude/agents/` của project chỉ để đổi model.
 - Branch flow `master` → `test` (nháp) → `release/*` → `master` + back-merge bắt buộc: `rules/_global/git-safety.mdc`, skill `git-workflow`, `scripts/validate-branch-flow.sh` (trong governance), hook agent `hooks/git-guard` (PreToolUse), CI mẫu `templates/ci/{branch-flow,back-merge}.yml`, self-test `scripts/tests/`.
 
 - `scripts/audit-branch-flow.sh` (+ self-test): audit chỉ-đọc 1 project đã áp dụng branch flow đủ chưa — config, file CI (bắt cả bản `branch-flow.yml` cũ có script injection), hook, drift, mọi nhánh làm việc trên remote chứa code `test`, branch protection qua `gh`. Skill `git-workflow` mục H; QUICKSTART + onboarding dùng làm bước kiểm.
