@@ -6,6 +6,7 @@ not_for: [sửa bug nhỏ rõ ràng, refactor không đổi behavior]
 on_success: [tech-docs, qc-automation]
 on_failure: [spec-driven-development]
 requires_rules:
+  - _global/context-engineering
   - _global/sdd-gate
 ---
 

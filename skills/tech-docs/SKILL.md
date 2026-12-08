@@ -6,6 +6,7 @@ not_for: [viết code ngay khi chưa có BDD spec, refactor không cần schema 
 on_success: [writing-plans]
 on_failure: [bdd-specification]
 requires_rules:
+  - _global/context-engineering
   - _global/solid
   - "{stack}/architecture"
 ---

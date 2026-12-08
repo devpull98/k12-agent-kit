@@ -1,17 +1,18 @@
 ---
 name: context-engineering
 scope: global
-globs: rules/**/*.mdc, skills/**/SKILL.md, workflows/**/*.md, agents/**/*.md
+globs: rules/**/*.mdc, skills/**/SKILL.md, workflows/**/*.md, agents/**/*.md, docs/specs/**/*
 ---
 
 # Purpose
-Ràng buộc khi viết/sửa **tài sản context của kit** (rule, skill, workflow, agent). Mục tiêu: tối đa context *liên quan* trên mỗi token, không phải tối đa context. Lý thuyết đầy đủ + ví dụ: [`AI_Agent_Context_Engineering_Standard.md`](../../AI_Agent_Context_Engineering_Standard.md).
+Ràng buộc khi viết/sửa **mọi tài liệu agent sẽ đọc**: tài sản của kit (rule, skill, workflow, agent) và spec của project (`docs/specs/` — Product Brief, BDD, tech design). Mục tiêu: tối đa context *liên quan* trên mỗi token, không phải tối đa context. Lý thuyết đầy đủ + ví dụ: [`AI_Agent_Context_Engineering_Standard.md`](../../AI_Agent_Context_Engineering_Standard.md).
 
 # Required
 - **Đặt đúng chỗ theo bản chất:** tri thức ổn định (convention, ràng buộc, baseline) → `rules/`; quy trình nhiều bước → `skills/`; thứ tự và bước kế → `workflows/`. Viết quy trình vào rule, hoặc hardcode convention vào skill, là đặt sai chỗ.
 - **Rule global phải nhỏ.** Nó được nạp mọi lúc, nên mỗi dòng phải trả giá token cho *mọi* task. Dài hơn ~40 dòng → tách phần chi tiết sang tài liệu riêng và để lại link.
 - **Progressive disclosure:** mặt trước nêu ràng buộc ngắn gọn; chi tiết, ví dụ dài, rationale để sau link. Agent chỉ trả token cho phần nó thật sự cần.
 - **Skill tham chiếu rule qua `requires_rules`**, không chép nội dung rule vào skill — một nguồn sự thật, sửa một chỗ.
+- **Spec cũng là context:** Product Brief / BDD / tech design được agent nạp khi implement. Viết đủ để quyết định và test được, không chép lại thứ đã có ở tầng spec khác — link sang nó.
 - Mỗi ràng buộc viết ở dạng **kiểm chứng được** ("Done when ...", lệnh verify), không viết lời khuyên chung chung.
 
 # Forbidden
