@@ -102,8 +102,13 @@ SOURCE_DIRS=$(resolve_source_dirs "$STACK")
 CODE_EXTS=$(resolve_extensions  "$STACK")
 
 # ── Check changed files ───────────────────────────────────────────────────────
-CHANGED=$(git diff --name-only "$BASE"...HEAD 2>/dev/null \
-  || git diff --name-only "$BASE" HEAD 2>/dev/null || true)
+# So index (không phải HEAD) với merge-base: khi chạy trong hook commit-msg,
+# commit đang tạo CHƯA tồn tại — soi HEAD là soi commit trước, gate sẽ thả đúng
+# commit vi phạm rồi chặn commit vô can kế tiếp. Index = nội dung sắp commit.
+# Merge-base giữ ngữ nghĩa 3 chấm: thay đổi của người khác trên base không tính.
+MERGE_BASE=$(git merge-base "$BASE" HEAD 2>/dev/null || echo "$BASE")
+CHANGED=$(git diff --name-only --cached "$MERGE_BASE" 2>/dev/null \
+  || git diff --name-only "$BASE"...HEAD 2>/dev/null || true)
 
 if [[ -z "$CHANGED" ]]; then
   echo "PASS: No changes vs $BASE"
