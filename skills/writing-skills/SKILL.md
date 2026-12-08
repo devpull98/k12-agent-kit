@@ -4,6 +4,7 @@ description: Viết hoặc sửa skill/rule của kit đúng contract (frontmatt
 keywords: [writing skills, viết skill, tạo skill, sửa skill, new skill, skill authoring, thêm skill]
 not_for: [viết convention project cụ thể — để vào docs/principles.md hoặc rules/_examples/]
 requires_rules:
+  - _global/context-engineering
   - _global/governance
 on_success: [code-review]
 on_failure: []

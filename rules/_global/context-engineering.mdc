@@ -1,0 +1,23 @@
+---
+name: context-engineering
+scope: global
+globs: rules/**/*.mdc, skills/**/SKILL.md, workflows/**/*.md, agents/**/*.md
+---
+
+# Purpose
+Ràng buộc khi viết/sửa **tài sản context của kit** (rule, skill, workflow, agent). Mục tiêu: tối đa context *liên quan* trên mỗi token, không phải tối đa context. Lý thuyết đầy đủ + ví dụ: [`AI_Agent_Context_Engineering_Standard.md`](../../AI_Agent_Context_Engineering_Standard.md).
+
+# Required
+- **Đặt đúng chỗ theo bản chất:** tri thức ổn định (convention, ràng buộc, baseline) → `rules/`; quy trình nhiều bước → `skills/`; thứ tự và bước kế → `workflows/`. Viết quy trình vào rule, hoặc hardcode convention vào skill, là đặt sai chỗ.
+- **Rule global phải nhỏ.** Nó được nạp mọi lúc, nên mỗi dòng phải trả giá token cho *mọi* task. Dài hơn ~40 dòng → tách phần chi tiết sang tài liệu riêng và để lại link.
+- **Progressive disclosure:** mặt trước nêu ràng buộc ngắn gọn; chi tiết, ví dụ dài, rationale để sau link. Agent chỉ trả token cho phần nó thật sự cần.
+- **Skill tham chiếu rule qua `requires_rules`**, không chép nội dung rule vào skill — một nguồn sự thật, sửa một chỗ.
+- Mỗi ràng buộc viết ở dạng **kiểm chứng được** ("Done when ...", lệnh verify), không viết lời khuyên chung chung.
+
+# Forbidden
+- Nhét secret, credential, host production hay dữ liệu runtime vào rule/skill. Rule chỉ nói *nguyên tắc* ("không hardcode credentials"), giá trị thật lấy từ cơ chế cấu hình.
+- Nhồi thêm context "cho chắc". Context thừa làm loãng phần quan trọng — xoá được là thắng.
+- Chép convention riêng của một project vào rule generic. Nơi của nó là `rules/_examples/` hoặc `docs/principles.md` của project đó.
+
+# Related
+`_global/governance.mdc` · skill `writing-skills` · [`AI_Agent_Context_Engineering_Standard.md`](../../AI_Agent_Context_Engineering_Standard.md)
