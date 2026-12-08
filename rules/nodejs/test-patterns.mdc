@@ -44,8 +44,8 @@ should_{expected_behavior}_when_{condition}
 - Mock: Repository, Redis, external HTTP, queue producer
 - KHÔNG mock: Service gọi Service nội bộ cùng module (dùng integration test)
 
-## Traceability in tests
-Đăng ký test case vào file trace TSV (cột `verifies_tag`) dưới dạng `<đường_dẫn_test>::<tên_test>` (ví dụ: `tests/order.test.js::should_placeOrder_when_inputsValid`). Không ghi trace comment trực tiếp vào mã nguồn.
+## Đặt tên test theo scenario
+Test verify 1 BDD scenario thì đặt SC-ID vào **tên test** (ví dụ `UC-LMS-001-SC1: should createAssignment when inputs valid`) — coverage suy ra bằng grep, không khai báo ở file riêng.
 
 ## Run commands
 - All tests: `npm test`

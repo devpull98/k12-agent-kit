@@ -133,7 +133,7 @@ flowchart LR
 - [ ] `spec-analyze`: 0 CRITICAL (standard track)
 - [ ] Task Matrix: mọi Status = `done` + Verify cmd đã chạy xanh (bằng chứng trong note.md)
 - [ ] `bash scripts/governance-check.sh` → PASS
-- [ ] `dev_selftest: pass` trong frontmatter `_context.md` (`work.sh set`) + trace TSV nếu có
+- [ ] `dev_selftest: pass` trong frontmatter `_context.md` (`work.sh set`)
 - [ ] Không TODO/FIXME mới chưa resolve
 - [ ] Non-goals không bị vi phạm trong diff
 - [ ] Rollback plan đã test (staging) nếu risk Med/High

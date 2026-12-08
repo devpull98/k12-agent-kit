@@ -6,7 +6,6 @@ not_for: [debug lỗi kỹ thuật đang chạy — dùng debugging, trace nhi�
 on_success: [debugging, tdd]
 on_failure: [root-cause-tracing]
 requires_rules:
-  - _global/traceability
 ---
 
 # Purpose

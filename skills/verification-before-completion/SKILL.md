@@ -1,6 +1,6 @@
 ---
 name: verification-before-completion
-description: Iron law "không tuyên bố hoàn thành khi chưa có bằng chứng verify MỚI". Use when sắp nói "xong/pass/fixed/ready", trước commit/PR, trước khi đặt dev_selftest/qc_status/trace = pass, hoặc khi nhận báo cáo "DONE" từ subagent.
+description: Iron law "không tuyên bố hoàn thành khi chưa có bằng chứng verify MỚI". Use when sắp nói "xong/pass/fixed/ready", trước commit/PR, trước khi đặt dev_selftest/qc_status = pass, hoặc khi nhận báo cáo "DONE" từ subagent.
 keywords: [verify, verification, xác minh, done, hoàn thành, bằng chứng, evidence, completion]
 not_for: [thiết kế/brainstorm khi chưa có gì để verify]
 requires_rules:
@@ -34,7 +34,7 @@ KHÔNG TUYÊN BỐ HOÀN THÀNH NẾU CHƯA CHẠY LỆNH VERIFY TRONG CHÍNH ME
 | Regression test đúng | Fail khi revert fix, pass khi có fix | Chỉ pass 1 lần |
 | Subagent xong | `git diff` thấy thay đổi + tự chạy verification | Report "DONE" của subagent |
 | Requirement đạt | Đối chiếu từng dòng acceptance criteria / BDD scenario | Test pass chung chung |
-| Governance pass | `bash scripts/governance-check.sh` exit 0 | "Đã thêm trace" |
+| Governance pass | `bash scripts/governance-check.sh` exit 0 | "Chắc là pass" |
 | `dev_selftest: pass` | Full suite pass + build sạch trong message này | Pass từng test lẻ |
 
 # Red flags — DỪNG và verify

@@ -10,7 +10,7 @@ status: todo            # backlog|todo|in-progress|blocked|review|qc|ready|done|
 priority: P2            # P0 (sự cố) | P1 | P2 | P3
 modules: [<module>]     # key trong docs/modules.yaml — ≥1
 track: standard         # standard|fast|hotfix
-phase: discovery        # discovery|spec|bdd|tech|plan|implement|review|qc|trace|ship|done
+phase: discovery        # discovery|spec|bdd|tech|plan|implement|review|qc|ship|done
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
 closed: ""              # bắt buộc khi status = done|cancelled
@@ -24,12 +24,11 @@ last_skill: ""          # skill vừa xong
 next_skill: ""          # skill kế (on_success của last_skill)
 dev_selftest: pending   # pending|pass|fail   — dev đặt sau implement (có bằng chứng)
 qc_status: pending      # pending|pass|fail|na — tester đặt sau qc-automation (na = fast/hotfix)
-trace: pending          # pending|pass|fail   — validate-trace.sh / trace-validation
 ---
 # <ID> — <TITLE>
 
 > **ENTRY POINT** — đọc file này TRƯỚC. Chỉ đọc path liệt kê ở đây.
-> Ship-ready khi: `dev_selftest: pass` **và** `qc_status ∈ {pass, na}` **và** `trace: pass` (`scripts/validate-context-state.sh`).
+> Ship-ready khi: `dev_selftest: pass` **và** `qc_status ∈ {pass, na}` (`scripts/validate-context-state.sh`).
 
 <!-- Index + state only. Metadata/state nằm trong FRONTMATTER (sửa bằng `work.sh set`).
      Do NOT append recap/changelog/session notes (those go to note.md).

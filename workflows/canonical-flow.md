@@ -43,14 +43,13 @@ product-discovery (optional)
   → executing-plans             [mỗi task: tdd → review 2 tầng (spec → quality) → progress-logging]
   → code-review
   → qc-automation
-  → trace-validation
   → shipping
 ```
 
 ## Fast track (< 30 phút, scope rõ, rủi ro thấp)
 
 ```
-brainstorming (rút gọn) → writing-plans (rút gọn) → executing-plans (inline) / tdd → code-review → trace-validation (tối thiểu) → shipping
+brainstorming (rút gọn) → writing-plans (rút gọn) → executing-plans (inline) / tdd → code-review → shipping
 ```
 
 - Bỏ qua Product Brief/BDD/Tech Design nếu không đổi behavior chính
@@ -59,7 +58,7 @@ brainstorming (rút gọn) → writing-plans (rút gọn) → executing-plans (i
 ## Hotfix track (production incident)
 
 ```
-bug-flow (classify) → debugging/tdd (repro & sửa lỗi) → code-review → qc-automation (focused) → trace-validation → shipping
+bug-flow (classify) → debugging/tdd (repro & sửa lỗi) → code-review → qc-automation (focused) → shipping
 ```
 
 - Commit/PR ghi `[hotfix]`
@@ -74,7 +73,6 @@ bug-flow (classify) → debugging/tdd (repro & sửa lỗi) → code-review → 
 | Spec clarity (không còn `[NEEDS CLARIFICATION]`) | Clarity gate | `scripts/validate-spec-clarity.sh` |
 | Spec ↔ plan nhất quán | spec-analyze (0 CRITICAL) | — (skill, read-only) |
 | Stack rules | Dev onboarding | `scripts/validate-stack.sh` |
-| Trace coverage | Trace gate | `scripts/validate-trace.sh` |
 | Dev verified | `dev_selftest: pass` | Test runner (manual/CI) |
 | QC verified | `qc_status: pass` | qc-automation output |
 | Merge ready | All above | `scripts/governance-check.sh` |
@@ -86,7 +84,7 @@ bug-flow (classify) → debugging/tdd (repro & sửa lỗi) → code-review → 
 - **Fail ở TDD/Implement (test fail/compile error):** Gọi skill `debugging` để định vị và sửa lỗi code.
 - **Fail ở Code Review (logic):** Quay lại `tdd` sửa implementation. Fail do security → gọi `security-review` → `tdd`.
 - **Fail ở QC Automation:** Bug code → `bug-flow` → `debugging` → `tdd`. Spec sai/thiếu → `bdd-specification` → `tdd`.
-- **Fail ở Trace Validation / Governance:** Gọi `trace-validation` để cập nhật ánh xạ file trace TSV hoặc sửa spec drift. Script fail → xem bảng chi tiết bên dưới.
+- **Fail ở Governance:** Script fail → xem bảng chi tiết bên dưới.
 
 ### Chi tiết theo từng điểm fail
 
@@ -110,6 +108,4 @@ bug-flow (classify) → debugging/tdd (repro & sửa lỗi) → code-review → 
 | code-review (critical — security) | Lỗ hổng bảo mật | security-review → tdd |
 | qc-automation (fail) | Code bug | bug-flow → debugging → tdd |
 | qc-automation (fail) | Spec sai / thiếu scenario | bdd-specification → tdd |
-| trace-validation (GAP) | Scenario chưa implement hoặc thiếu ánh xạ TSV | tdd |
-| trace-validation (DRIFT) | Spec đổi nhưng code/trace chưa cập nhật | bdd-specification → tdd |
 | shipping (rollback trigger) | Production incident sau deploy | bug-flow → hotfix track |

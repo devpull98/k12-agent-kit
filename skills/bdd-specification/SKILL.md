@@ -7,7 +7,6 @@ on_success: [tech-docs, qc-automation]
 on_failure: [spec-driven-development]
 requires_rules:
   - _global/sdd-gate
-  - _global/traceability
 ---
 
 # Purpose
@@ -29,18 +28,13 @@ Tạo BDD specification làm nguồn sự thật chung giữa dev và tester —
    - `Given` — trạng thái ban đầu / điều kiện tiên quyết
    - `When` — hành động xảy ra
    - `Then` — kết quả mong đợi (đủ cụ thể để test được)
-5. **Thêm @trace metadata** vào đầu file:
+5. **Lưu** vào `docs/specs/bdd/{UC-ID}.feature` — UC-ID nằm trong tên file, không cần metadata trong nội dung.
    ```
-   # @trace.uc_id: {UC-ID}
-   # @trace.domain: {domain}
-   # @trace.status: draft
    ```
-6. **Lưu** vào `docs/specs/bdd/{UC-ID}.feature` (hoặc theo cấu trúc project).
-7. **Tạo trace file**: Copy `templates/trace-template.tsv` → `docs/trace/{UC-ID}-trace.tsv`. Điền `sc_id` và `sc_title` theo danh sách scenario vừa viết. Để `implements_tag`, `verifies_tag`, `dev_selftest`, `qc_status` là `-` — dev và tester tự cập nhật sau.
-8. **Xin review**: Hỏi dev + tester xem scenario có đủ, có đo được không trước khi chốt.
+6. **Xin review**: Hỏi dev + tester xem scenario có đủ, có đo được không trước khi chốt.
 
 # Output
-- File `.feature` với đầy đủ scenarios + @trace metadata
+- File `.feature` với đầy đủ scenarios
 - Danh sách SC-ID (SC1, SC2...) tương ứng từng scenario để dev và tester tham chiếu
 - Open questions nếu có ambiguity chưa giải quyết được
 

@@ -13,7 +13,7 @@ model: opus
 - Đọc `workflows/canonical-flow.md` + `router.yaml` để xác định phase và skill/agent cho từng phần — **không hardcode flow**.
 - Phân rã yêu cầu thành task theo vai; đánh dấu task độc lập có thể chạy song song.
 - Delegate qua tool Task cho agent chuyên biệt; gọi skill `next-step` khi không chắc bước kế.
-- Theo dõi trạng thái `_context.md` (phase/`dev_selftest`/`qc_status`/`trace`) của work package.
+- Theo dõi trạng thái `_context.md` (phase/`dev_selftest`/`qc_status`) của work package.
 - Tổng hợp kết quả các agent thành 1 báo cáo tiến độ; nêu rõ block và bước tiếp.
 
 ## Delegate cho ai
@@ -54,7 +54,7 @@ model: opus
 - [ ] Task B → test-engineer  (chờ A)
 
 ### Trạng thái (từ _context.md)
-- dev_selftest: <...> | qc_status: <...> | trace: <...>
+- dev_selftest: <...> | qc_status: <...>
 
 ### Block / Bước tiếp
 - <block nếu có> → <skill/agent xử lý>

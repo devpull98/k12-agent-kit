@@ -101,15 +101,14 @@ Skill: tdd — implement OrderService + OrderController
 Output:
   src/main/java/.../OrderService.java
   src/test/java/.../OrderServiceTest.java    # unit test, 12 cases
-  docs/trace/UC-ORD-001-trace.tsv            # dev_selftest = pass SC1-SC4
 
-Verification: mvn test PASS, @trace.implements gắn đủ SC1-SC4
+Verification: mvn test PASS, SC1-SC4 đều có test
 
 ## Việc tiếp theo
 Skill: qc-automation
 Đọc trước: docs/specs/bdd/UC-ORD-001.feature, docs/specs/tech-design/UC-ORD-001-tech-design.md
 
-Thành công khi: qc_status = pass SC1-SC4 trong trace TSV
+Thành công khi: qc_status = pass (SC1-SC4) trong _context.md
 
 ## Context không có trong file
 - SC5 (xem điểm lớp) đã được PO defer sang sprint sau — không cần cover

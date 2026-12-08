@@ -40,8 +40,8 @@ routes:
   - intent: "kiểm nhất quán spec ↔ BDD ↔ tech design ↔ plan trước khi implement"
     keywords: [analyze, consistency, cross-artifact, spec analyze, requirement checklist, checklist spec, phân tích nhất quán]
     skill: spec-analyze
-    not_for_skills: [trace-validation, code-review]
-    notes: "Read-only, TRƯỚC implement. Sau implement dùng trace-validation"
+    not_for_skills: [code-review]
+    notes: "Read-only, chạy TRƯỚC implement."
     confidence: strict
 
   - intent: "thực thi plan đã duyệt theo từng task (inline hoặc subagent)"
@@ -182,12 +182,6 @@ routes:
     keywords: [bug flow, classify bug, phân loại lỗi, bug report, bug case, ai fix bug]
     skill: bug-flow
     not_for_skills: [debugging, root-cause-tracing]
-    confidence: strict
-
-  - intent: "kiểm tra @trace tags và spec coverage trước merge"
-    keywords: [trace validation, coverage check, spec drift, @trace, trace report, gap analysis, governance]
-    skill: trace-validation
-    not_for_skills: [code-review]
     confidence: strict
 
   - intent: "thiết kế system prompt hoặc agent instruction"

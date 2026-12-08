@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Ship gate: đọc state block trong docs/work/<KEY>-<slug>/_context.md và enforce
-# handoff dev→QC→ship. Biến "dev_selftest + qc_status + trace phải pass" từ lời hứa
+# handoff dev→QC→ship. Biến "dev_selftest + qc_status phải pass" từ lời hứa
 # thành check chặn được.
 #
 # Usage:
 #   ./scripts/validate-context-state.sh [path/to/_context.md]   # 1 package cụ thể
 #   ./scripts/validate-context-state.sh                          # scan mọi docs/work/*/
 #
-# Ship-ready khi: dev_selftest=pass  &&  qc_status ∈ {pass,na}  &&  trace=pass
+# Ship-ready khi: dev_selftest=pass  &&  qc_status ∈ {pass,na}
 # Escape hatch: FAST_TRACK=1 | HOTFIX=1 → qc_status=na được chấp nhận, vẫn cần dev_selftest.
 # GOVERNANCE_SKIP=1 → bỏ qua hoàn toàn.
 set -euo pipefail
@@ -94,12 +94,12 @@ hygiene() {
 
 check_one() {
   local f="$1" fail=0
-  local phase track dev qc trace
+  local phase track dev qc
   phase=$(field "$f" phase);       track=$(field "$f" track)
-  dev=$(field "$f" dev_selftest);  qc=$(field "$f" qc_status); trace=$(field "$f" trace)
+  dev=$(field "$f" dev_selftest);  qc=$(field "$f" qc_status)
 
   echo "── $f"
-  echo "   phase=$phase track=$track | dev_selftest=$dev qc_status=$qc trace=$trace"
+  echo "   phase=$phase track=$track | dev_selftest=$dev qc_status=$qc"
   hygiene "$f" || fail=1
 
   # Chỉ enforce khi package tuyên bố đang/đã tới ship.
@@ -111,7 +111,6 @@ check_one() {
       else
         [[ "$qc" == "pass" ]] || { echo "   ✗ qc_status chưa pass (standard track)"; fail=1; }
       fi
-      [[ "$trace" == "pass" ]] || { echo "   ✗ trace chưa pass"; fail=1; }
       [[ $fail -eq 0 ]] && echo "   ✓ ship-ready"
       ;;
     "")

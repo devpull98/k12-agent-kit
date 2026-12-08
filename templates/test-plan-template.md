@@ -34,7 +34,7 @@
 ## 3. Test Cases
 
 ### SC1 — {Tên scenario}
-**@trace.verifies:** {UC-ID}-SC1
+**Verifies:** {UC-ID}-SC1
 
 | # | Test case | Input | Expected | Type |
 |---|-----------|-------|----------|------|
@@ -44,7 +44,7 @@
 ---
 
 ### SC2 — {Tên scenario}
-**@trace.verifies:** {UC-ID}-SC2
+**Verifies:** {UC-ID}-SC2
 
 | # | Test case | Input | Expected | Type |
 |---|-----------|-------|----------|------|

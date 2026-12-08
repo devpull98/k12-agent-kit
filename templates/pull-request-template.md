@@ -11,7 +11,6 @@
 - [ ] `dev_selftest: pass` (lệnh test đã chạy: ___)
 - [ ] `qc_status: pass` (tester xác nhận hoặc N/A cho fast/hotfix nội bộ)
 - [ ] Spec/BDD updated nếu đổi behavior (standard track)
-- [ ] `@trace.implements` / `@trace.verifies` khớp BDD (nếu có BDD)
 
 ## Artifacts
 | Loại | Path |

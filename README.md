@@ -16,7 +16,7 @@ Framework tách biệt tri thức làm 3 trục độc lập để tối ưu hó
 | Kit Cung Cấp (Bắt buộc / Sẵn có) | Dev / Team Tự Viết (Theo dự án & stack) |
 | :--- | :--- |
 | **Cơ chế Phân giải Động:**<br/>Cú pháp `{stack}` và tự động nạp rules qua `requires_rules` trong Skills. | **Cấu trúc Kiến trúc (`rules/{stack}/architecture.mdc`):**<br/>Quy định layers, DI, naming cụ thể của dự án (ví dụ: Controller $\rightarrow$ Service $\rightarrow$ Repo). |
-| **Global Baselines (Chất lượng toàn cục):**<br/>Bảo mật (`security-baseline.mdc`), Traceability (`traceability.mdc`), và SDD Gate (`sdd-gate.mdc`). | **Quy chuẩn Kiểm thử (`rules/{stack}/test-patterns.mdc`):**<br/>Cách cấu hình test runner, mock data, annotations của ngôn ngữ đang dùng. |
+| **Global Baselines (Chất lượng toàn cục):**<br/>Bảo mật (`security-baseline.mdc`) và SDD Gate (`sdd-gate.mdc`). | **Quy chuẩn Kiểm thử (`rules/{stack}/test-patterns.mdc`):**<br/>Cách cấu hình test runner, mock data, annotations của ngôn ngữ đang dùng. |
 | **Quy trình Hành động (Stack-agnostic Skills):**<br/>Quy trình chạy TDD, BDD, Code Review, Debugging,... | **Cấu hình Runtime (`project-context.yaml`):**<br/>Khai báo stack, QC engine, source directories, và file extensions của dự án. |
 | **Templates & Format Rules:**<br/>Các file mẫu (`plan-template.md`, `principles-template.md`, `spec-template.md`...) và định dạng quy chuẩn MDC. | **Nguyên tắc Dự án (`docs/principles.md`):**<br/>Các quy định đặc thù (MUST/MUST NOT) riêng biệt của dự án hoặc của doanh nghiệp. |
 
@@ -57,8 +57,7 @@ graph TD
         TDDCycle --> Red["8.1 Viết Test Fail\nProve-It Pattern nếu fix bug"]
         Red --> Green["8.2 Viết code tối thiểu\nđể test Pass"]
         Green --> Refactor2["8.3 Tối ưu hóa code\nĐối chiếu Rules/Architecture"]
-        Refactor2 --> Annotate["8.4 Cập nhật Trace TSV\nĐăng ký path::symbol vào TSV"]
-        Annotate --> LogProgress["8.5 Ghi progress log\nnote.md trong work package"]
+        Refactor2 --> LogProgress["8.4 Ghi progress log\nnote.md trong work package"]
     end
 
     LogProgress -->|Task tiếp theo| TDDCycle
@@ -67,15 +66,13 @@ graph TD
     subgraph QualityGates ["Hệ thống Quality Gates"]
         GovernanceChecks --> GateStack["validate-stack.sh\nKiểm tra stack rules"]
         GovernanceChecks --> GateSDD["validate-sdd-gate.sh\nKiểm tra Spec/BDD khớp code"]
-        GovernanceChecks --> GateTrace["validate-trace.sh\nKiểm tra TSV & Symbol tồn tại"]
     end
 
     GateStack -->|FAIL| FixGate["10. Quay lại step gần nhất\nsửa nguyên nhân gốc"]
     GateSDD -->|FAIL| FixGate
-    GateTrace -->|FAIL| FixGate
     FixGate --> TDDCycle
 
-    GateStack & GateSDD & GateTrace -->|ALL PASS| DevSelfPass["11. dev_selftest: pass"]
+    GateStack & GateSDD -->|ALL PASS| DevSelfPass["11. dev_selftest: pass"]
     DevSelfPass --> QCRun["12. QC Automation\nqc-automation"]
     QCRun -->|FAIL| BugFlow
     QCRun -->|PASS| QCStatusPass["13. qc_status: pass"]
@@ -89,7 +86,7 @@ graph TD
 
     class Start,End start_end;
     class Route,TrackSelect,GovernanceChecks decision;
-    class LoadSkill,LoadRules,Brief,BDD,TechDesign,PlanBreakdown,PlanFast,BugFlow,TDDCycle,Red,Green,Refactor2,Annotate,LogProgress,GateStack,GateSDD,GateTrace,DevSelfPass,QCRun,QCStatusPass,Shipping,FixGate process;
+    class LoadSkill,LoadRules,Brief,BDD,TechDesign,PlanBreakdown,PlanFast,BugFlow,TDDCycle,Red,Green,Refactor2,LogProgress,GateStack,GateSDD,DevSelfPass,QCRun,QCStatusPass,Shipping,FixGate process;
 ```
 
 ---
@@ -111,7 +108,7 @@ product-discovery → brainstorming → spec-driven-development
   → clarify-spec → bdd-specification → tech-docs → writing-plans
   → spec-analyze
   → executing-plans  [mỗi task: tdd → review 2 tầng → progress-logging]
-  → code-review → qc-automation → trace-validation → shipping
+  → code-review → qc-automation → shipping
 ```
 
 **Cách gọi từng bước qua chat:**
@@ -129,7 +126,6 @@ product-discovery → brainstorming → spec-driven-development
 | Implement 1 task (TDD) | `"bắt đầu TDD task T00<n>"` |
 | Review code | `"review code"` |
 | Chạy QC | `"qc automation"` |
-| Validate trace | `"validate trace"` |
 | Deploy | `"ship"` hoặc `"deploy checklist"` |
 
 **Gate bắt buộc trước merge:**
@@ -145,7 +141,7 @@ bash scripts/governance-check.sh
 
 **Flow:**
 ```
-brainstorming (rút gọn) → writing-plans → executing-plans (inline) / tdd → code-review → trace-validation → shipping
+brainstorming (rút gọn) → writing-plans → executing-plans (inline) / tdd → code-review → shipping
 ```
 
 **Cách kích hoạt:** Thêm tag `[fast-track]` vào commit message hoặc PR title — SDD gate tự động bỏ qua.
@@ -191,7 +187,7 @@ git commit -m "fix: resolve null pointer in payment service [hotfix]"
 
 Bộ kit thiết kế sẵn các Agent Persona chuyên biệt để phân rã và kiểm định chất lượng chéo (Cross-verification):
 
-1.  **Developer (`developer.md`):** Hiện thực hóa feature từ spec — lập kế hoạch, parallel execution, TDD, cập nhật mapping trace TSV, cập nhật `dev_selftest`.
+1.  **Developer (`developer.md`):** Hiện thực hóa feature từ spec — lập kế hoạch, parallel execution, TDD, cập nhật `dev_selftest`.
 2.  **Debugger (`debugger.md`):** Phân tích log, trace call stack qua nhiều layer, xác định root cause và sửa lỗi theo Prove-It Pattern.
 3.  **Code Reviewer (`code-reviewer.md`):** Kiểm tra mã nguồn trên 5 trục chất lượng (Kiến trúc, Hiệu năng, Bảo mật, Khả năng test, và Naming). Đóng vai trò kiểm duyệt trước khi merge.
 4.  **Tester (`tester.md`):** Đọc BDD spec, lên kịch bản test suite động, kiểm tra các trường hợp biên và Edge cases.
@@ -222,7 +218,7 @@ bash scripts/governance-check.sh
 Lệnh này sẽ kích hoạt tuần tự:
 *   `validate-stack.sh`: Đảm bảo toàn bộ quy tắc thiết kế stack đã được chuẩn bị đầy đủ.
 *   `validate-sdd-gate.sh`: Đảm bảo mọi thay đổi code đều có tài liệu Spec/BDD đi kèm (chống trôi spec).
-*   `validate-trace.sh`: Đảm bảo mọi kịch bản nghiệp vụ trong BDD đều đã được khai báo và khớp với file/symbol thực tế (đồng thời kiểm duyệt tự động các tín hiệu `dev_selftest` và `qc_status` trong file trace TSV).
+*   `validate-context-state.sh`: Ship gate — `dev_selftest` / `qc_status` trong `_context.md` phải pass, kèm hygiene của `plan.md` / `note.md`.
 
 ---
 

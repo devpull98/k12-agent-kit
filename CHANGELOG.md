@@ -114,5 +114,5 @@ Tham chiếu: obra/superpowers (kỷ luật thực thi) + github/spec-kit (chấ
 ## [0.1.0] - 2026-07-03
 ### Added
 - Bộ khung Rule / Skill / Workflow + router intent→skill, scoped theo tech stack.
-- Governance runtime: `validate-sdd-gate`, `validate-trace`, `validate-stack`, `governance-check`.
+- Governance runtime: `validate-sdd-gate`, `validate-stack`, `governance-check`.
 - Enterprise flow, canonical-flow, delivery tracks (standard/fast/hotfix), branch protection hook.

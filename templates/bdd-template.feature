@@ -1,7 +1,5 @@
-# @trace.uc_id: {UC-ID}
-# @trace.domain: {domain}
-# @trace.status: draft   # draft | approved | deprecated
-# @trace.version: 1.0
+# {UC-ID} — {domain}
+# status: draft   # draft | approved | deprecated
 
 Feature: {Tên feature ngắn gọn}
   As a {actor}
@@ -38,4 +36,4 @@ Feature: {Tên feature ngắn gọn}
 # [ ] Mỗi Then đủ cụ thể để viết test assertion
 # [ ] Có ít nhất 1 error scenario
 # [ ] Dev và tester đã review và đồng ý
-# [ ] UC-ID và @trace.domain đã điền
+# [ ] UC-ID và domain đã điền

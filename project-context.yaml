@@ -54,16 +54,14 @@ paths:
   work_dir: docs/work                 # execution: _context.md, plan.md, checklist.md, note.md, bugs.md
   architecture: docs/architecture     # tài liệu kiến trúc hệ thống / module
   module_specs: docs/specs/modules    # stable truth per module + _index.md
-  bdd_specs: docs/specs/bdd           # UC-keyed, phẳng (script trace quét)
+  bdd_specs: docs/specs/bdd           # UC-keyed, phẳng
   tech_design: docs/specs/tech-design
   test_plans: docs/test-plans
   bug_reports: docs/work              # bugs.md trong work package (legacy: docs/bugs)
   progress_logs: docs/work            # note.md trong work package (legacy: docs/logs)
   principles: docs/principles.md
-  trace_dir: docs/trace
 
 # --- Governance (CI/local) ---
 # governance:
 #   sdd_gate: true
-#   trace_gate: true
 #   stack_gate: true

@@ -8,7 +8,7 @@ role: tester
 > **Canonical source:** `workflows/canonical-flow.md` — flow, gates và Failure Recovery Map ở đó. File này chỉ nêu phần QC.
 
 ## Điều kiện bắt đầu QC (bắt buộc đủ 3)
-- BDD spec `@trace.status: approved`
+- BDD spec đã approved
 - `dev_selftest: pass`
 - `rules/{stack}/test-patterns.mdc` tồn tại
 
@@ -20,7 +20,7 @@ role: tester
 | 5 run | chạy automation | all pass (fail → `bug-flow`) |
 | 6 report | báo cáo + cập nhật `qc_status` | — |
 
-Sau QC: `trace-validation` → `governance-check` → merge-ready (theo canonical).
+Sau QC: `governance-check` → merge-ready (theo canonical).
 
 ## Hai signal độc lập — cả hai pass trước merge
 - `dev_selftest` — do Dev đặt

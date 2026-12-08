@@ -7,7 +7,7 @@
 | `rules/` | **Static knowledge** — WHAT | Conventions, patterns, baselines. `_global/`, `{stack}/`, `_template/`, `_examples/` |
 | `skills/` | **Execution knowledge** — HOW | Quy trình + checklist. Tham chiếu rule qua `requires_rules` |
 | `workflows/` | **Navigation** — WHEN & NEXT | `canonical-flow.md` là single source of truth |
-| `scripts/` | **Governance runtime** — ENFORCE | validate-trace, validate-sdd-gate, validate-spec-clarity, validate-stack, validate-skill-graph, validate-context-state, validate-branch-flow, governance-check, audit-branch-flow |
+| `scripts/` | **Governance runtime** — ENFORCE | validate-sdd-gate, validate-spec-clarity, validate-stack, validate-skill-graph, validate-context-state, validate-branch-flow, governance-check, audit-branch-flow |
 | `agents/` | **Personas** — WHO | Vai trò và output format |
 | `templates/` | **Artifact scaffolds** | Spec, BDD, PR template, ... |
 | `router.yaml` | **Intent routing** | intent → skill, strict-first + fallback |
@@ -18,7 +18,7 @@
 **Single source of truth:** `workflows/canonical-flow.md`
 
 ```
-product-discovery → brainstorming → Product Brief → clarify → BDD → tech-docs → plan → analyze → execute (tdd + review 2 tầng) → review → qc → trace → ship
+product-discovery → brainstorming → Product Brief → clarify → BDD → tech-docs → plan → analyze → execute (tdd + review 2 tầng) → review → qc → ship
 ```
 
 | Spec layer | Skill | Artifact |
@@ -53,7 +53,6 @@ bash scripts/validate-spec-clarity.sh     # spec không còn [NEEDS CLARIFICATIO
 bash scripts/validate-work-items.sh       # frontmatter work item, module registry, cấm file legacy mới
 bash scripts/validate-branch-flow.sh      # nhánh không chứa code test; test không thiếu code master
 # Ngoài gate (chỉ đọc, chạy khi áp dụng/kiểm định kỳ): bash scripts/audit-branch-flow.sh — project đã áp dụng branch flow đủ chưa
-bash scripts/validate-trace.sh            # BDD ↔ @trace
 bash scripts/validate-stack.sh            # stack rules exist
 bash scripts/validate-skill-graph.sh      # router/on_success trỏ tới skill tồn tại (bắt dangling ref)
 bash scripts/validate-context-state.sh    # ship gate: state block đủ pass mới ship-ready
@@ -108,12 +107,10 @@ Sau khi skill hoàn thành, agent **chỉ patch state trong frontmatter `_contex
 | Fast | Plan rút gọn | `[fast-track]` escape SDD gate |
 | Hotfix | bug-flow + repro test | `[hotfix]` escape SDD gate |
 
-## Traceability
+## Quality signals
 
-- Không ghi trace tag trực tiếp vào mã nguồn (code/test).
-- Mối liên kết vết (traceability) được khai báo tập trung trong file trace TSV `docs/trace/{UC-ID}-trace.tsv` dưới định dạng `đường_dẫn_file::tên_phương_thức`.
-- Signals: `dev_selftest` (dev) vs `qc_status` (tester) — lưu trong **state block của `_context.md`** và cập nhật trong file trace TSV, cả hai pass trước merge. Ship gate: `scripts/validate-context-state.sh`.
-- Trace dir: `docs/trace/` (xem `rules/_global/traceability.mdc`)
+- Coverage BDD ↔ test: đặt SC-ID trong **tên test** (ví dụ `UC-LMS-001-SC1: ...`) — suy ra bằng grep, không khai báo ở file riêng.
+- `dev_selftest` (dev) vs `qc_status` (tester) — lưu trong **`_context.md`**, cả hai pass trước merge. Ship gate: `scripts/validate-context-state.sh`.
 
 ## Nguyên tắc bất biến
 

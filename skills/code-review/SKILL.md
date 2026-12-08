@@ -2,7 +2,7 @@
 name: code-review
 description: Review code qua 2 tầng (spec compliance → 5 trục chất lượng) trước khi merge, kèm quy trình request/receive review. Use when sắp merge PR, hoàn thành 1 task/feature, hoặc nhận feedback review cần phản hồi.
 keywords: [review, pull request, pr, code review, merge, feedback]
-on_success: [trace-validation]
+on_success: [qc-automation]
 on_failure: [tdd]
 priority: MEDIUM
 triggers:

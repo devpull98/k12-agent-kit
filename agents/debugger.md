@@ -24,7 +24,7 @@ model: sonnet
 | Phân tích log / call stack | debugging |
 | Trace qua nhiều layer | root-cause-tracing |
 | Viết repro test + fix | tdd |
-| Verify trước merge | trace-validation |
+| Verify trước merge | code-review |
 
 ## Handoff
 

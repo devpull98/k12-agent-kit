@@ -28,9 +28,9 @@ Mỗi work package `docs/work/<ID>-<slug>/` là **1 work item** (≈ 1 GitHub is
 | `priority` | ✓ | `P0 · P1 · P2 · P3` |
 | `modules` | ✓ | ≥1 key trong `docs/modules.yaml` |
 | `created`, `updated` | ✓ | `YYYY-MM-DD`; `closed` bắt buộc khi `done/cancelled` |
-| `phase` | | `discovery · spec · bdd · tech · plan · implement · review · qc · trace · ship · done` |
+| `phase` | | `discovery · spec · bdd · tech · plan · implement · review · qc · ship · done` |
 | `fixes`, `relates_to`, `supersedes`, `prs` | | ID item khác / PR — tạo đồ thị lịch sử |
-| `dev_selftest`, `qc_status`, `trace`, `last_skill`, `next_skill` | | ship gate + orchestration (thay state block cũ) |
+| `dev_selftest`, `qc_status`, `last_skill`, `next_skill` | | ship gate + orchestration (thay state block cũ) |
 
 **Status ≠ phase:** status = trạng thái kiểu issue (để board/người đọc), phase = vị trí trong canonical flow (để agent). Đổi qua `bash scripts/work.sh set <ID> status=… phase=…` — tự cập nhật `updated`/`closed`.
 

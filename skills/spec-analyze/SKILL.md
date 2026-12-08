@@ -2,16 +2,15 @@
 name: spec-analyze
 description: Phân tích nhất quán READ-ONLY giữa Product Brief ↔ BDD ↔ Tech Design ↔ Plan ↔ principles TRƯỚC khi implement — bắt trùng lặp, mơ hồ, thiếu coverage, mâu thuẫn, vi phạm principles; kèm checklist chất lượng requirement ("unit test cho tiếng Việt"). Use when writing-plans vừa xong, trước executing-plans/tdd, hoặc khi nghi spec các tầng lệch nhau.
 keywords: [analyze, phân tích nhất quán, consistency, cross-artifact, coverage gap, spec analyze, requirement checklist, checklist spec]
-not_for: [kiểm trace code↔BDD sau implement — dùng trace-validation, review code — dùng code-review]
+not_for: [review code — dùng code-review]
 requires_rules:
   - _global/sdd-gate
-  - _global/traceability
 on_success: [executing-plans]
 on_failure: [writing-plans, bdd-specification, clarify-spec]
 ---
 
 # Purpose
-Chặn lỗi spec trước khi nó thành lỗi code. `trace-validation` kiểm code↔spec **sau** implement; skill này kiểm spec↔spec↔plan **trước** implement.
+Chặn lỗi spec trước khi nó thành lỗi code. Skill này kiểm spec↔spec↔plan **trước** implement.
 
 # Nguyên tắc
 - **READ-ONLY**: không sửa file nào. Chỉ xuất report + đề xuất remediation; chỉ sửa khi user duyệt.

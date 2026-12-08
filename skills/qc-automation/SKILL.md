@@ -3,15 +3,14 @@ name: qc-automation
 description: Chạy QC pipeline 6 bước từ BDD spec đến automated test. Use when tester nhận BDD spec đã duyệt và cần thiết kế + chạy test automation, hoặc khi cần đánh giá coverage trước khi merge.
 keywords: [qc, quality control, test automation, test plan, qc-analyze, qc-run, tester, kiểm thử, automation]
 not_for: [dev tự viết unit test — dùng tdd skill, debug lỗi đang xảy ra — dùng debugging]
-on_success: [trace-validation]
+on_success: [shipping]
 on_failure: [bug-flow]
 requires_rules:
-  - _global/traceability
   - "{stack}/test-patterns"
 ---
 
 # Purpose
-Chạy pipeline QC độc lập với dev — từ BDD spec đến automated test hoàn chỉnh. Output là `qc_status` trong trace file, tách biệt với `dev_selftest` của dev.
+Chạy pipeline QC độc lập với dev — từ BDD spec đến automated test hoàn chỉnh. Output là `qc_status` trong `_context.md`, tách biệt với `dev_selftest` của dev.
 
 # Inputs
 - BDD spec đã duyệt (file `.feature` với UC-ID + SC-ID)
@@ -41,7 +40,6 @@ Chạy pipeline QC độc lập với dev — từ BDD spec đến automated tes
   - Setup / arrange
   - Action / act
   - Assertions / assert — bao gồm cả negative cases
-- Đăng ký test method vừa viết vào file trace TSV (cột `verifies_tag`) dưới định dạng `<đường_dẫn_test_file>::<tên_test_method>` (ví dụ: `tests/Order.test.ts::should_place_order`).
 
 ## Bước 4 — QC Review
 - Tự review test design trước khi viết code:
@@ -53,7 +51,7 @@ Chạy pipeline QC độc lập với dev — từ BDD spec đến automated tes
 - Chạy test theo stack runner (xem `{stack}/test-patterns`)
 - Ghi kết quả: PASS / FAIL / BLOCKED
 - Nếu FAIL: phân loại nguyên nhân → chuyển sang `bug-flow`
-- Cập nhật `qc_status` trong trace file (TSV)
+- Cập nhật `qc_status` trong state block của `_context.md`
 
 ## Bước 6 — QC Report
 - Tóm tắt: tổng scenario, pass/fail/blocked, coverage %
@@ -62,7 +60,6 @@ Chạy pipeline QC độc lập với dev — từ BDD spec đến automated tes
 
 # Output
 - Test files với đầy đủ test cases kiểm thử kịch bản BDD
-- Đăng ký đầy đủ kịch bản và test method tương ứng vào file trace TSV (cột `verifies_tag`)
 - QC Report (pass/fail/blocked breakdown)
 - Danh sách bug cần tạo (nếu có) → dùng `bug-flow` để classify
 

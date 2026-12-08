@@ -18,7 +18,7 @@ role: all
 | 5. Implement (TDD) | Dev | tdd |
 | 6. Dev self-check | Dev | tdd → `dev_selftest: pass` |
 | 7. QC automation | Tester | qc-automation → `qc_status: pass` |
-| 8. Trace + Release | Lead | trace-validation, shipping |
+| 8. Release | Lead | shipping |
 
 (Gate của từng phase + đường quay lui khi fail: xem canonical-flow.md.)
 

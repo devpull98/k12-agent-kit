@@ -1,8 +1,6 @@
 # Tech Design — {UC-ID}: {Feature Name}
 
-<!-- @trace.uc_id: {UC-ID} -->
-<!-- @trace.bdd_version: 1.0 -->
-<!-- @trace.status: draft -->
+<!-- uc_id: {UC-ID} | bdd_version: 1.0 | status: draft -->
 
 ## 1. Tóm tắt
 <!-- 2-3 câu: feature này làm gì, tại sao cần thiết kế trước -->

@@ -1,6 +1,6 @@
 ---
 name: next-step
-description: Xác định bước tiếp theo trong flow dựa trên skill vừa xong, track hiện tại và trạng thái trace. Use when user hỏi "giờ làm gì?", "bước tiếp theo là gì?", hoặc agent không chắc chắn nên chuyển sang skill nào.
+description: Xác định bước tiếp theo trong flow dựa trên skill vừa xong, track hiện tại và state block của work item. Use when user hỏi "giờ làm gì?", "bước tiếp theo là gì?", hoặc agent không chắc chắn nên chuyển sang skill nào.
 keywords: [next step, tiếp theo, giờ làm gì, what next, bước tiếp, đang ở đâu, where am i, which phase]
 not_for: [thực thi task cụ thể — skill này chỉ navigate, không làm việc]
 requires_rules:
@@ -10,12 +10,12 @@ on_failure: []
 ---
 
 # Purpose
-Trả lời chính xác "bước tiếp theo là gì" mà không cần agent tự đọc toàn bộ workflow file — dựa trên skill vừa hoàn thành, track đang dùng, và trạng thái trace hiện tại.
+Trả lời chính xác "bước tiếp theo là gì" mà không cần agent tự đọc toàn bộ workflow file — dựa trên skill vừa hoàn thành, track đang dùng, và state trong `_context.md`.
 
 # Inputs
 - Skill vừa hoàn thành (hoặc output/artifact vừa tạo)
 - Track hiện tại: `standard` | `fast` | `hotfix`
-- Trạng thái trace file nếu có (`docs/trace/{UC-ID}-trace.tsv`)
+- State (phase/dev_selftest/qc_status) trong `docs/work/<ID>-<slug>/_context.md`
 
 # Lookup table — on_success routing
 
@@ -37,13 +37,12 @@ Trả lời chính xác "bước tiếp theo là gì" mà không cần agent t�
 | spec-analyze (có CRITICAL) | standard | writing-plans / bdd-specification / clarify-spec |
 | executing-plans (mỗi task) | any | tdd → review 2 tầng → progress-logging |
 | executing-plans (xong hết) | standard | code-review |
-| executing-plans (xong hết) | fast | trace-validation |
+| executing-plans (xong hết) | fast | shipping |
 | tdd (1 task done, không qua executing-plans) | any | progress-logging → tdd (task tiếp) |
 | writing-skills | any | code-review |
-| code-review (APPROVE) | standard | trace-validation |
+| code-review (APPROVE) | standard | qc-automation |
 | code-review (APPROVE) | fast | shipping |
-| qc-automation (pass) | any | trace-validation |
-| trace-validation (pass) | any | shipping |
+| qc-automation (pass) | any | shipping |
 | security-review | any | code-review |
 | performance-optimization | any | code-review |
 | refactoring | any | code-review |
@@ -67,8 +66,6 @@ Trả lời chính xác "bước tiếp theo là gì" mà không cần agent t�
 | code-review | Critical issue | tdd |
 | qc-automation | Code bug | bug-flow → tdd |
 | qc-automation | Spec sai/thiếu | bug-flow → bdd-specification |
-| trace-validation | GAP (no impl/test) | tdd |
-| trace-validation | DRIFT (spec changed) | bdd-specification → tdd |
 | shipping | Production rollback | bug-flow → hotfix track |
 
 # Steps
@@ -81,7 +78,7 @@ Trả lời chính xác "bước tiếp theo là gì" mà không cần agent t�
    - Nếu next = `executing-plans`/`tdd` → BDD spec và writing-plans đã tồn tại chưa? spec-analyze đã 0 CRITICAL chưa (standard)?
    - Mọi bước "đã xong" → có bằng chứng theo `verification-before-completion` chưa?
    - Nếu next = `shipping` → governance-check pass chưa?
-   - Nếu next = `trace-validation` → `dev_selftest` và `qc_status` đã pass chưa?
+   - Nếu next = `shipping` → `dev_selftest` và `qc_status` đã pass chưa?
 5. **Đề xuất cụ thể** — không chỉ nói tên skill, mà nói rõ:
    - Skill nào cần chạy
    - Artifact cần đọc trước
@@ -128,10 +125,9 @@ Join point: cả 2 pass → code-review
 Chỉ ship khi tất cả đều pass:
 - [ ] code-review: APPROVE
 - [ ] qc-automation: qc_status = pass
-- [ ] trace-validation: no GAP blocker
 ```
 
 # Ghi chú
 - Skill này chỉ navigate — không thực thi bất kỳ task nào.
 - Nếu user chưa rõ track → hỏi trước khi lookup.
-- Nếu trace file có `current_phase` → ưu tiên dùng để xác định vị trí chính xác hơn.
+- Nếu `_context.md` có `phase` → ưu tiên dùng để xác định vị trí chính xác hơn.

@@ -36,7 +36,6 @@ src/
 docs/
   specs/bdd/         # BDD feature files (source of truth behavior)
   specs/tech-design/ # Tech design per UC
-  trace/             # Traceability TSV files
 ```
 
 ## Quy ước bắt buộc (MUST)
@@ -46,7 +45,6 @@ Không lặp lại rules/_global/ — agent đã có qua session-start hook.
 -->
 
 - MUST đọc `docs/specs/bdd/{UC-ID}.feature` trước khi sửa code liên quan.
-- MUST gắn `// @trace.implements: {UC-ID}-SC{N}` vào method implement scenario.
 - MUST chạy `bash scripts/governance-check.sh` trước khi tạo PR.
 - <quy ước riêng của project>
 
@@ -78,4 +76,3 @@ k6 run tests/load/baseline.js
 ## Tài liệu nội bộ
 - **Spec:** `docs/specs/` — đọc trước khi code bất kỳ feature nào
 - **Principles:** `docs/principles.md` — override mọi convention generic
-- **Trace:** `docs/trace/` — check coverage trước khi merge

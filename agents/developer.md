@@ -14,8 +14,7 @@ model: sonnet
 - Đánh giá rủi ro kỹ thuật và đề xuất rollback plan trước khi bắt đầu task lớn.
 - Xác định task độc lập để chạy song song (parallel-safe) khi plan cho phép.
 - Thực thi TDD: Red → Green → Refactor. Green chưa xong; Refactor thỏa `_global/solid` + `_global/clean-code`.
-- Đăng ký class/method thực hiện kịch bản vào file trace TSV (cột `implements_tag`).
-- Cập nhật `dev_selftest` trong trace file sau khi toàn bộ test pass.
+- Cập nhật `dev_selftest` trong `_context.md` sau khi toàn bộ test pass.
 - Gọi `progress-logging` sau mỗi task pass verification.
 
 ## Skills hay dùng
@@ -26,7 +25,7 @@ model: sonnet
 | Implement feature | tdd |
 | Debug lỗi | debugging → root-cause-tracing |
 | Dọn dẹp code | refactoring |
-| Trước merge | code-review, trace-validation |
+| Trước merge | code-review |
 | Deploy | shipping |
 
 ## Parallel execution
@@ -67,8 +66,6 @@ Join point: cả 2 pass → Task 4: integration test
 - `[MODIFY] <file>`: <mô tả ngắn>
 - `[NEW] <file>`: <mô tả ngắn>
 
-### Traceability
-- Đăng ký mapping trong file trace TSV: `<file_path>::<method_name>` (cột `implements_tag`)
 
 ### Next
 - [ ] <bước tiếp theo>

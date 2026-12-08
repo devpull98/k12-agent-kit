@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Git hook: commit-msg
-# Kiểm duyệt specs và tag traceability dựa trên commit message chuẩn bị tạo.
+# Kiểm duyệt specs và dựa trên commit message chuẩn bị tạo.
 # Hỗ trợ tự động bypass nếu commit message là WIP hoặc có track marker.
 #
 # Cài đặt:
@@ -22,14 +22,14 @@ echo "=== Git Commit-Msg Quality Gate ==="
 
 # 1. Đọc commit message để phát hiện track markers
 if echo "$MSG_CONTENT" | grep -qiE '\[(fast-track|hotfix|skip-sdd|wip)\]|^(wip|WIP):'; then
-  echo "Track marker or WIP keyword detected in commit message. Bypassing strict SDD and Trace gates."
+  echo "Track marker or WIP keyword detected in commit message. Bypassing strict SDD gate."
   exit 0
 fi
 
 # 2. Phát hiện qua tên branch
 BRANCH_NAME=$(git symbolic-ref --short HEAD 2>/dev/null || echo "")
 if [[ "$BRANCH_NAME" =~ ^(hotfix|fast)/ ]]; then
-  echo "Track marker detected in branch name ($BRANCH_NAME) — Bypassing strict SDD and Trace gates."
+  echo "Track marker detected in branch name ($BRANCH_NAME) — Bypassing strict SDD gate."
   exit 0
 fi
 
@@ -46,16 +46,6 @@ if [[ -f scripts/validate-sdd-gate.sh ]]; then
     echo "   - Nếu là commit nháp, đặt commit message bắt đầu bằng 'wip:' hoặc 'WIP:'"
     echo "   - Hoặc thêm tag '[wip]' / '[fast-track]' trong commit message."
     echo "   - Hoặc đặt tên branch bắt đầu bằng 'fast/' hoặc 'hotfix/'."
-    exit 1
-  fi
-fi
-
-# 4. Chạy kiểm tra Trace Validation
-if [[ -f scripts/validate-trace.sh ]]; then
-  if ! bash scripts/validate-trace.sh; then
-    echo "❌ ERROR: Traceability Validation Failed!"
-    echo "   Phát hiện kịch bản kiểm thử (BDD Scenario) bị thiếu code hoặc thiếu test coverage tương ứng."
-    echo "   Vui lòng hoàn thiện tag @trace.implements và @trace.verifies trước khi commit."
     exit 1
   fi
 fi

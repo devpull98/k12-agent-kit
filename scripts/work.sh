@@ -316,7 +316,7 @@ map_phase() {
     done|implemented*|shipped|deployed|merged) echo done ;;
     implement*|fix-applied|in-progress) echo implement ;;
     review|mr*pending*) echo review ;;
-    qc) echo qc ;; trace) echo trace ;;
+    qc) echo qc ;;
     ship*) echo ship ;;
     *) echo "" ;;
   esac
@@ -325,7 +325,7 @@ phase_to_status() {
   case "$1" in
     discovery|spec|bdd|tech|plan) echo todo ;;
     implement) echo in-progress ;;
-    review) echo review ;; qc|trace) echo qc ;;
+    review) echo review ;; qc) echo qc ;;
     ship) echo ready ;; done) echo done ;;
     *) echo "" ;;
   esac
@@ -504,7 +504,6 @@ last_skill: \"$([[ -f "$f" ]] && legacy_state "$f" last_skill || true)\"
 next_skill: \"$([[ -f "$f" ]] && legacy_state "$f" next_skill || true)\"
 dev_selftest: $([[ -f "$f" ]] && legacy_state "$f" dev_selftest | grep -E '^(pending|pass|fail)$' || echo pending)
 qc_status: $([[ -f "$f" ]] && legacy_state "$f" qc_status | grep -E '^(pending|pass|fail|na)$' || echo pending)
-trace: $([[ -f "$f" ]] && legacy_state "$f" trace | grep -E '^(pending|pass|fail)$' || echo pending)
 migrated: $today
 ---"
       local tmp; tmp=$(mktemp)
