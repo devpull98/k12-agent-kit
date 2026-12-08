@@ -316,7 +316,7 @@ map_phase() {
     done|implemented*|shipped|deployed|merged) echo done ;;
     implement*|fix-applied|in-progress) echo implement ;;
     review|mr*pending*) echo review ;;
-    qc) echo qc ;;
+    qc|trace) echo qc ;;   # 'trace' = phase cũ, đã bỏ — map về qc
     ship*) echo ship ;;
     *) echo "" ;;
   esac

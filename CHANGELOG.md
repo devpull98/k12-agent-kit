@@ -11,6 +11,11 @@ Theo dõi thay đổi của kit `uniclass-workflow`. Format theo `templates/chan
 
 - `scripts/audit-branch-flow.sh` (+ self-test): audit chỉ-đọc 1 project đã áp dụng branch flow đủ chưa — config, file CI (bắt cả bản `branch-flow.yml` cũ có script injection), hook, drift, mọi nhánh làm việc trên remote chứa code `test`, branch protection qua `gh`. Skill `git-workflow` mục H; QUICKSTART + onboarding dùng làm bước kiểm.
 
+### Removed
+- **Bỏ hẳn quy trình traceability** (`scripts/validate-trace.sh`, `skills/trace-validation`, `rules/_global/traceability.mdc`, `templates/trace-template.tsv`, `docs/trace/`, `trace_dir`, route `trace-validation`, phase `trace`, mục Trace trong hook `commit-msg`). File TSV `path::symbol` là bản sao chép tay của cấu trúc code: rename là sai, check "outdated trace" theo mtime làm đỏ commit không đổi behavior, và không ai đọc. Giữ `dev_selftest` / `qc_status` trong `_context.md` — ship gate vẫn là `scripts/validate-context-state.sh`. Coverage BDD ↔ test giờ suy ra từ **SC-ID trong tên test** (`UC-LMS-001-SC1: ...`), grep ra được, không khai báo ở file riêng.
+
+  **Project sync cần làm:** chạy lại `bash scripts/hooks/install-hooks.sh` (hook cũ vẫn gọi `validate-trace.sh`); xoá `docs/trace/`; work item còn `phase: trace` phải đổi sang `qc` (`bash scripts/work.sh set <ID> phase=qc`, hoặc `work.sh migrate` tự map). Field `trace:` thừa trong `_context.md` không gây lỗi, xoá khi tiện.
+
 ### Changed
 - Kit thành bộ base trung lập: bỏ dữ liệu project khỏi kit (demo `UC-LMS-001`, `src/`, `docs/architecture/trophy-system*`, `docs/principles.md` K12, `docs/modules.yaml`); ví dụ trong rule/skill/template đổi sang domain trung lập (order/payment, `PROJ-123`); `project-context.yaml` để `domains: []`; bỏ đường dẫn máy cá nhân (`e:/k12-agent-kit`) trong docs. Convention riêng project chỉ nằm ở `rules/_examples/`.
 
