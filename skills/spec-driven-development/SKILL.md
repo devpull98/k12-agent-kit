@@ -7,6 +7,7 @@ on_success: [clarify-spec, bdd-specification]
 on_skip: [writing-plans]
 on_failure: [brainstorming]
 requires_rules:
+  - _global/context-engineering
   - _global/sdd-gate
   - "{stack}/architecture"
 ---
