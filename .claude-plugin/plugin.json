@@ -1,5 +1,5 @@
 {
   "name": "uniclass-workflow",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "description": "Rule/Skill/Workflow framework với router intent-to-skill, scoped theo tech stack."
 }

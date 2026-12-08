@@ -3,7 +3,7 @@
 Theo dõi thay đổi của kit `uniclass-workflow`. Format theo `templates/changelog-template.md`.
 `sprint-retro` đọc file này để đối chiếu feature ship trong sprint.
 
-## [Unreleased]
+## [0.7.0] - 2026-12-09
 
 ### Added
 - Chế độ tự động: rule `_global/autonomy` (`guided` mặc định | `auto`), skill `poteto-mode` phỏng theo pstack. `auto` bỏ bước chờ người duyệt, giữ nguyên test, gate và `git-guard`; luôn dừng trước merge/deploy. Bật bằng `/poteto-mode`, `KIT_AUTONOMY=auto` hoặc `autonomy: auto`.
