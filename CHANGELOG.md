@@ -3,7 +3,7 @@
 Theo dõi thay đổi của kit `uniclass-workflow`. Format theo `templates/changelog-template.md`.
 `sprint-retro` đọc file này để đối chiếu feature ship trong sprint.
 
-## [Unreleased]
+## [0.6.0] - 2026-12-08
 
 ### Added
 - Chọn model cho subagent: `model:` mặc định trong frontmatter 9 agent (opus: solution-architect, code-reviewer, security-auditor, orchestrator; sonnet: còn lại); rule `rules/_global/agent-models.mdc` (thứ tự ưu tiên, bảng profile `economy | balanced | quality`, điều chỉnh theo task); mục `agent_models` trong `project-context.yaml`; `executing-plans` + `orchestrator` truyền `model` tường minh theo rule và ghi vào ledger; `onboarding` bước 2b đề xuất profile từ tín hiệu repo rồi hỏi user. Thay cho việc chép agent vào `.claude/agents/` của project chỉ để đổi model.
