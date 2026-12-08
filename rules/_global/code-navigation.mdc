@@ -1,0 +1,17 @@
+---
+name: code-navigation
+scope: global
+---
+
+# Purpose
+Cách tìm code, caller và phạm vi ảnh hưởng. CodeGraph là tùy chọn: thiếu thì kit vẫn chạy bằng grep.
+
+# Required
+- Repo có `.codegraph/` → dùng CodeGraph **trước** grep: MCP `codegraph_explore`, hoặc CLI `codegraph explore "<câu hỏi>"`, `codegraph callers <symbol>`, `codegraph impact <symbol>`, `codegraph affected <file...>`.
+- Không có `.codegraph/` hoặc lệnh lỗi → Grep/Glob, không dừng.
+- **Trước khi xoá, đổi tên hoặc đổi chữ ký:** grep lại tên symbol. Graph sót được lời gọi động (DI, reflection, tên dạng chuỗi), view/template và repo khác.
+
+# Forbidden
+- Kết luận "không ai gọi" chỉ từ CodeGraph.
+- Dùng `codegraph affected` thay full test suite trước merge; nó chỉ để phản hồi nhanh khi đang code.
+- Tự chạy `codegraph init` khi user chưa đồng ý.

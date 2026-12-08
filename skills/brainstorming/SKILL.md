@@ -3,7 +3,8 @@ name: brainstorming
 description: Khám phá ý định người dùng và thiết kế giải pháp trước khi viết spec hoặc code. Use when bắt đầu feature/task mới, ý tưởng còn mơ hồ, hoặc chưa rõ requirement/constraint/success criteria.
 keywords: [brainstorm, ideation, design, ý tưởng, requirement chưa rõ, clarify]
 not_for: [bug fix có repro rõ ràng, task 1 dòng]
-requires_rules: []
+requires_rules:
+  - _global/autonomy
 on_success: [spec-driven-development]
 on_failure: []
 ---
@@ -16,7 +17,7 @@ Biến ý tưởng thô thành thiết kế đủ rõ để viết spec, qua h�
 - Codebase/context hiện tại của project (nếu đang sửa project có sẵn)
 
 # Hard gate
-KHÔNG viết code, scaffold, hay gọi skill implement nào cho tới khi thiết kế được user duyệt — kể cả việc "trông đơn giản". Việc đơn giản thì thiết kế ngắn (vài câu chốt trong chat), nhưng vẫn phải chốt.
+KHÔNG viết code, scaffold, hay gọi skill implement nào cho tới khi thiết kế được user duyệt — kể cả việc "trông đơn giản". Việc đơn giản thì thiết kế ngắn (vài câu chốt trong chat), nhưng vẫn phải chốt. `auto`: agent tự chốt thiết kế và ghi lại theo `_global/autonomy`, bỏ chờ ở bước 3 và 5.
 
 # Steps
 1. Khảo sát context hiện tại (file, docs, commit gần đây) trước khi hỏi bất cứ gì.

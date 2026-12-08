@@ -5,6 +5,7 @@ keywords: [clarify, làm rõ, needs clarification, ambiguity, mơ hồ, câu h�
 not_for: [ý tưởng còn thô chưa có Product Brief — dùng brainstorming, bug có repro rõ]
 requires_rules:
   - _global/sdd-gate
+  - _global/autonomy
 on_success: [bdd-specification]
 on_failure: [brainstorming]
 ---
@@ -29,7 +30,7 @@ Giảm rework downstream bằng cách chốt các điểm mơ hồ **trước** 
    9. Completion signal (success criteria đo được)
    10. Placeholder & từ mơ hồ (`[NEEDS CLARIFICATION]`, TODO, "nhanh", "an toàn", "trực quan")
 2. **Chọn câu hỏi** — tối đa **5**, ưu tiên theo (impact × độ bất định). Chỉ hỏi câu mà đáp án làm đổi kiến trúc, data model, test design hoặc compliance. Bỏ câu thuần style.
-3. **Hỏi TỪNG câu một** (không lộ trước danh sách), mỗi câu có dòng *"Vì sao quan trọng"* và 1 trong 2 dạng:
+3. `auto`: tự chọn phương án khuyến nghị, ghi `→ A (auto): …`; chỉ hỏi câu thuộc mục "Luôn dừng" của `_global/autonomy`. `guided`: **Hỏi TỪNG câu một** (không lộ trước danh sách), mỗi câu có dòng *"Vì sao quan trọng"* và 1 trong 2 dạng:
    - **Multiple choice** (2–5 lựa chọn, bảng `| Option | Mô tả |`), nêu **Khuyến nghị: <X> — <lý do>**. User trả lời bằng chữ cái hoặc "ok".
    - **Short answer** (≤5 từ), kèm *Gợi ý: <đáp án>*.
 4. **Ghi ngay sau mỗi đáp án** vào spec:

@@ -13,7 +13,7 @@ on_failure: [writing-plans, bdd-specification, clarify-spec]
 Chặn lỗi spec trước khi nó thành lỗi code. Skill này kiểm spec↔spec↔plan **trước** implement.
 
 # Nguyên tắc
-- **READ-ONLY**: không sửa file nào. Chỉ xuất report + đề xuất remediation; chỉ sửa khi user duyệt.
+- **READ-ONLY**: không sửa file nào. Chỉ xuất report + đề xuất remediation; chỉ sửa khi user duyệt (`auto`: theo `_global/autonomy`, không chờ).
 - **Principles là luật**: xung đột với MUST trong `docs/principles.md` → luôn CRITICAL; sửa spec/plan, không "diễn giải lại" principle.
 - **Không bịa**: section/constraint thiếu → báo thiếu, không tự điền.
 - **Deterministic**: chạy lại không đổi gì → cùng ID, cùng số liệu. Tối đa 50 finding, phần dư tóm tắt overflow.
@@ -44,7 +44,7 @@ Chặn lỗi spec trước khi nó thành lỗi code. Skill này kiểm spec↔s
    - Mỗi item là **câu hỏi về chất lượng requirement**, KHÔNG phải test hành vi: ✅ "Ngưỡng 'tải nhanh' đã được lượng hóa chưa? [Clarity, Brief §SC]" — ❌ "Verify trang tải nhanh".
    - Tag dimension: Completeness / Clarity / Consistency / Measurability / Coverage / Edge Case; ≥80% item có ref (`[Brief §x]`, `[SC3]`) hoặc marker `[Gap]`, `[Ambiguity]`, `[Conflict]`, `[Assumption]`.
    - Cấm item bắt đầu bằng "Verify/Test/Confirm/Check" + hành vi implement.
-4. Xuất report (format dưới), đề xuất top remediation, hỏi user có muốn áp dụng không.
+4. Xuất report (format dưới), đề xuất top remediation, hỏi user có muốn áp dụng không (`auto`: theo `_global/autonomy`, không chờ).
 
 # Output format
 ```markdown

@@ -22,6 +22,8 @@ Sửa bug mò mẫm không có bằng chứng, làm gãy các tính năng cũ (r
     *   **THEN** Không sửa. "Thử đổi cái này xem sao" = đoán. Mỗi giả thuyết kiểm bằng 1 thay đổi nhỏ nhất + quan sát, ghi lại kết quả.
 *   **IF** Chưa reproduce ổn định:
     *   **THEN** Thêm log/instrumentation từng layer (UI/API/DB/external/test) trước khi đoán; regression → `git bisect`; lỗi xuất hiện sâu nhiều lớp → `root-cause-tracing`.
+*   **IF** 2 fix dựa trên cùng giả định đều hỏng:
+    *   **THEN** Viết giả định đó thành 1 câu và kiểm trực tiếp trước khi thử fix tiếp.
 *   **IF** Đã thử ≥3 fix mà vẫn lỗi mới ở chỗ khác:
     *   **THEN** Dừng, nghi vấn kiến trúc, escalate cho user.
 

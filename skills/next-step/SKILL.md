@@ -51,6 +51,7 @@ Trả lời chính xác "bước tiếp theo là gì" mà không cần agent t�
 | bug-flow | hotfix | debugging → tdd |
 | bug-flow | standard | debugging → tdd → code-review |
 | progress-logging | any | tdd (task tiếp theo trong plan) |
+| poteto-mode | any | — (PR chờ người review) |
 | shipping | any | — (done) |
 | sprint-retro | any | — (done) |
 

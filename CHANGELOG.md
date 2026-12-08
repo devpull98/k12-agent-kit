@@ -3,6 +3,18 @@
 Theo dõi thay đổi của kit `uniclass-workflow`. Format theo `templates/changelog-template.md`.
 `sprint-retro` đọc file này để đối chiếu feature ship trong sprint.
 
+## [Unreleased]
+
+### Added
+- Chế độ tự động: rule `_global/autonomy` (`guided` mặc định | `auto`), skill `poteto-mode` phỏng theo pstack. `auto` bỏ bước chờ người duyệt, giữ nguyên test, gate và `git-guard`; luôn dừng trước merge/deploy. Bật bằng `/poteto-mode`, `KIT_AUTONOMY=auto` hoặc `autonomy: auto`.
+- CodeGraph tùy chọn: rule `_global/code-navigation`, gắn vào 6 skill; `onboarding` hỏi cài.
+
+### Changed
+- `debugging` (kiểm giả định sau 2 fix hỏng), `code-review` (chứng minh điều kiện an toàn), `performance-optimization` (giải thích số đo).
+
+### Fixed
+- `hooks/session-start` xuất ~12 KB nên Claude Code cắt còn 2 KB, mất phần lớn `using-kit`. Bỏ phần chép `AGENTS.md`, chỉ trỏ đường dẫn. Hook cũng không còn chết im lặng khi `project-context.yaml` thiếu `test_runner`/`qc_stack`.
+
 ## [0.6.2] - 2026-12-08
 
 ### Fixed

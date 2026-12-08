@@ -9,6 +9,10 @@ qc_stack: qc-playwright     # qc-playwright | cypress | selenium | postman
 default_role: ""            # Dev | Tester | TechLead | "" (auto-detect)
 test_runner: ""             # junit5 | phpunit | jest | vitest | pytest | go-test — để trống = suy từ stack
 
+# --- Mức tự chủ (rules/_global/autonomy.mdc) ---
+# auto = tự làm tới PR, không chờ duyệt từng bước. Bật riêng cho cá nhân: KIT_AUTONOMY=auto
+autonomy: guided            # guided | auto
+
 # --- TÙY CHỌN: Domain routing ---
 # Điền domain nghiệp vụ của project (dùng cho UC-ID/route). Ví dụ:
 domains: []

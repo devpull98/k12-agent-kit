@@ -5,6 +5,8 @@ keywords: [product discovery, codebase, explore, tìm hiểu, onboarding, module
 not_for: [debug lỗi cụ thể, viết code, review PR]
 on_success: [brainstorming, spec-driven-development]
 on_failure: []
+requires_rules:
+  - _global/code-navigation
 ---
 
 # Skill: Product Discovery / Codebase Exploration

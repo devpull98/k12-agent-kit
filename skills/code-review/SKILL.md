@@ -9,6 +9,7 @@ triggers:
   - IF: Lập trình viên chuẩn bị đẩy mã nguồn hoặc gửi Pull Request (PR) yêu cầu review.
     THEN: Kích hoạt skill này để đánh giá chất lượng.
 requires_rules:
+  - _global/code-navigation
   - _global/security-baseline
   - _global/observability
   - _global/performance-baseline
@@ -31,6 +32,9 @@ Review hời hợt bỏ lọt lỗi bảo mật, code bẩn, hoặc lỗi logic 
     *   **THEN** Critical (block merge). Làm thừa ngoài scope (over-build) → Required (bỏ). **Chưa đạt tầng 1 thì không review chất lượng.**
 *   **IF** Tầng 2 — Code quality:
     *   **THEN** Đánh giá 5 trục: Correctness (edge case, error path) · Readability · Architecture (pattern hiện có, ranh giới module) · Security (`security-baseline`) · Performance (N+1, unbounded fetch).
+
+*   **IF** Diff đổi hành vi hoặc chữ ký của code dùng chung:
+    *   **THEN** Tìm nơi khác có thể hỏng (caller, JSON trả ra, cột DB, repo khác), nêu **điều kiện khiến thay đổi an toàn** và chạy code/test chứng minh. Không chứng minh được → ghi `chưa chứng minh`.
 
 ## 2. Gác cổng an toàn (Quy tắc)
 *   **IF** Nhánh code chưa chạy thành công toàn bộ test suite (`dev_selftest` chưa pass):

@@ -33,4 +33,4 @@ Sau khi discovery xong, hỏi user muốn làm gì tiếp:
 
 ---
 
-Không tự nhảy bước 2 nếu user chưa confirm. Hỏi trước khi chuyển sang skill tiếp theo.
+Không tự nhảy bước 2 nếu user chưa confirm. Hỏi trước khi chuyển sang skill tiếp theo (`auto`: theo `_global/autonomy`, không chờ).

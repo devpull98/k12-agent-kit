@@ -1,0 +1,29 @@
+---
+name: autonomy
+scope: global
+---
+
+# Purpose
+Quy định khi nào agent tự quyết, khi nào phải dừng. Mức hiện hành do hook `session-start` in ra; user gọi `/poteto-mode` hoặc nói "cứ làm đi / đừng hỏi" → `auto` cho phiên đó; nói "hỏi trước đã" → `guided`.
+
+Ưu tiên: user nói trong phiên > biến môi trường `KIT_AUTONOMY` > `autonomy:` trong `project-context.yaml` > `guided`.
+
+# `guided` (mặc định)
+Giữ nguyên mọi bước hỏi/duyệt ghi trong skill.
+
+# `auto`
+Thay mọi bước "hỏi user / xin duyệt / xác nhận" trong skill, agent, command của kit bằng:
+1. Trả lời được bằng đọc code, chạy thử hoặc prototype → làm, không hỏi.
+2. Không trả lời được nhưng đảo ngược được → chọn phương án khuyến nghị, ghi vào `note.md`: *quyết định · lý do · cái giá nếu sai*.
+3. Spec/plan được coi là đủ để đi tiếp khi tự rà đạt; ghi `auto — chưa có người duyệt`. Cấm ghi là user đã duyệt. Người duyệt ở PR.
+4. Bật `auto` = user đã yêu cầu commit, push **nhánh làm việc** và mở PR; không hỏi lại, không để việc xong mà chưa commit.
+5. Track chọn theo tiêu chí `workflows/canonical-flow.md`; phân vân → `standard`.
+
+# Luôn dừng (mọi mức)
+- Merge PR, deploy, publish; push nhánh bảo vệ; force push.
+- Xoá hoặc sửa dữ liệu thật, chạy migration ngoài môi trường local.
+- Dùng hoặc đổi secret/quyền truy cập thật; gửi tin nhắn ra ngoài team.
+- Yêu cầu có ≥2 cách hiểu dẫn tới sản phẩm khác hẳn nhau mà code/spec không phân xử được → gom hỏi **một lần**, kèm đề xuất.
+
+# Không đổi theo mức
+TDD, `verification-before-completion`, SDD gate, review, QC, `git-guard`. `auto` bỏ bước chờ người, không bỏ bước kiểm chứng. `qc_status: pass` chỉ đặt khi test đã chạy thật.
