@@ -12,6 +12,7 @@
 | `templates/` | **Artifact scaffolds** | Spec, BDD, PR template, ... |
 | `router.yaml` | **Intent routing** | intent → skill, strict-first + fallback |
 | `project-context.yaml` | **Project config** | Stack, QC stack, domains, paths — copy vào root project |
+| [`AI_Agent_Context_Engineering_Standard.md`](AI_Agent_Context_Engineering_Standard.md) | **Lý thuyết nền** — WHY | Vì sao tách rules/skills/workflows, progressive disclosure, context budget. Đọc khi viết/sửa rule hoặc skill |
 
 ## Canonical flow (đọc trước mọi task)
 
