@@ -8,6 +8,9 @@ on_skip: [executing-plans]
 on_failure: [bdd-specification, tech-docs]
 requires_rules:
   - _global/context-engineering
+  - _global/code-navigation
+  - _global/testing-strategy
+  - _global/codebase-shape
   - _global/sdd-gate
   - _global/doc-scoping
 ---
@@ -34,7 +37,7 @@ Chuyển spec thành plan thực thi được: task nhỏ, có thứ tự theo d
 5. Giới hạn quy mô: 1 task không đụng quá ~5 file; nếu lớn hơn, cắt nhỏ tiếp. Bám YAGNI/DRY — không task "chuẩn bị cho tương lai".
 6. Sắp thứ tự task theo dependency; mixed mode → ASCII/Mermaid ngắn (không 3–4 đoạn văn).
 7. Tự rà: mọi FR/SC có task `Covers` tương ứng; không placeholder ("TBD", "thêm error handling phù hợp"); mọi task có Verify cmd cụ thể (vd. `mvn -pl :mod test -Dtest=FooTest`, `npm test -- path`); Non-goals không trùng scope đang làm.
-8. Lưu `docs/work/<ID>-<slug>/plan.md` + `checklist.md`; patch Constraints (≤5 hàng) trong `_context.md` + `bash scripts/work.sh set <ID> phase=plan` (không copy spec). Xin user duyệt, rồi chuyển `spec-analyze` (standard) hoặc thẳng `executing-plans` (fast — on_skip).
+8. Lưu `docs/work/<ID>-<slug>/plan.md` + `checklist.md`; patch Constraints (≤5 hàng) trong `_context.md` + `bash scripts/work.sh set <ID> phase=plan` (không copy spec). Xin user duyệt (`auto`: theo `_global/autonomy`, không chờ), rồi chuyển `spec-analyze` (standard) hoặc thẳng `executing-plans` (fast — on_skip).
 9. Plan là artifact **cố định**: session sau chỉ đổi Status / tick AC. Cần đổi scope → replan có chủ đích, không "tổng hợp lại" sau mỗi task.
 
 # Output

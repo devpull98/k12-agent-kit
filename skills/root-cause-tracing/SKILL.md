@@ -3,7 +3,8 @@ name: root-cause-tracing
 description: Trace lỗi ngược qua call stack/luồng dữ liệu để tìm điểm khởi phát thật, khi lỗi xuất hiện sâu trong hệ thống nhiều lớp. Use when error xảy ra ở 1 layer nhưng nghi ngờ nguyên nhân nằm ở layer khác, hoặc giá trị sai không rõ phát sinh từ đâu.
 keywords: [root cause, trace, call stack, data flow, multi-layer, backward trace]
 not_for: [bug đơn giản 1 file đã rõ nguyên nhân]
-requires_rules: []
+requires_rules:
+  - _global/code-navigation
 on_success: [tdd]
 on_failure: []
 ---

@@ -3,10 +3,13 @@
 # Usage: ./scripts/governance-check.sh [git-base-ref]
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Project đang đứng, không phải thư mục script (script có thể chạy từ plugin).
+ROOT="${WORK_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || (cd "$SCRIPT_DIR/.." && pwd))}"
 cd "$ROOT"
 
 BASE="${1:-}"
+echo "Project: $ROOT"
 FAIL=0
 
 run() {
@@ -24,13 +27,19 @@ run() {
   fi
 }
 
-run "Skill graph" bash "$ROOT/scripts/validate-skill-graph.sh"
-run "Stack rules" bash "$ROOT/scripts/validate-stack.sh"
-run "Branch flow" bash "$ROOT/scripts/validate-branch-flow.sh"
-run "Work items" bash "$ROOT/scripts/validate-work-items.sh" ${BASE:+"$BASE"}
-run "Spec clarity" bash "$ROOT/scripts/validate-spec-clarity.sh"
-run "SDD gate" bash "$ROOT/scripts/validate-sdd-gate.sh" ${BASE:+"$BASE"}
-run "Context state / ship gate" bash "$ROOT/scripts/validate-context-state.sh"
+# Toàn vẹn của kit — project chỉ copy scripts/ thì không có skills/.
+if [[ -d "$SCRIPT_DIR/../skills" ]]; then run "Skill graph" bash "$SCRIPT_DIR/validate-skill-graph.sh"; fi
+run "Stack rules" bash "$SCRIPT_DIR/validate-stack.sh"
+run "Branch flow" bash "$SCRIPT_DIR/validate-branch-flow.sh"
+run "Work items" bash "$SCRIPT_DIR/validate-work-items.sh" ${BASE:+"$BASE"}
+run "Spec clarity" bash "$SCRIPT_DIR/validate-spec-clarity.sh"
+run "SDD gate" bash "$SCRIPT_DIR/validate-sdd-gate.sh" ${BASE:+"$BASE"}
+if ! grep -qE '^static_checks:' project-context.yaml 2>/dev/null; then
+  echo ""; echo "⚠ Static checks: CHƯA CẤU HÌNH — không có lint/type nào được kiểm (rules/_global/static-analysis.mdc)"
+else
+  run "Static checks" bash "$SCRIPT_DIR/validate-static.sh" ${BASE:+"$BASE"}
+fi
+run "Context state / ship gate" bash "$SCRIPT_DIR/validate-context-state.sh"
 
 echo ""
 if [[ $FAIL -eq 0 ]]; then

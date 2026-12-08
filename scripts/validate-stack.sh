@@ -5,7 +5,9 @@
 # Escape: GOVERNANCE_SKIP=1 → bỏ qua (dùng cho repo dev kit, CI đặc thù).
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Project đang đứng, không phải thư mục script (script có thể chạy từ plugin).
+ROOT="${WORK_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || (cd "$SCRIPT_DIR/.." && pwd))}"
 cd "$ROOT"
 
 echo "=== Stack Validation ==="
@@ -37,6 +39,8 @@ for rule in architecture test-patterns; do
   path="rules/$STACK/$rule.mdc"
   if [[ -f "$path" ]]; then
     echo "  OK: $path"
+  elif [[ -f "$SCRIPT_DIR/../$path" ]]; then
+    echo "  OK: $path (từ kit)"
   else
     echo "  MISSING: $path"
     echo "    → Copy from rules/_template/$rule.mdc and customize for your stack."

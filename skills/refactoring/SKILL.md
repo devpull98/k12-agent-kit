@@ -6,6 +6,8 @@ not_for: [thay đổi behavior, code đã rõ ràng không cần sửa]
 on_success: [code-review]
 on_failure: [debugging]
 requires_rules:
+  - _global/code-navigation
+  - _global/codebase-shape
   - _global/solid
   - _global/clean-code
   - "{stack}/architecture"

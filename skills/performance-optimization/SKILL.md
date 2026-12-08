@@ -22,6 +22,9 @@ Tối ưu hóa sớm (premature optimization) làm phức tạp hóa code mà kh
 *   **IF** Chưa có số liệu đo lường cụ thể (response time, số lượng query, memory) làm baseline:
     *   **THEN** Nghiêm cấm tối ưu hóa code theo cảm tính.
 
+*   **IF** Báo cáo hoặc ra quyết định từ số đo:
+    *   **THEN** Nêu số lần chạy, độ nhiễu và nút thắt (từ profile/counter); loại trừ đo nhầm (lỗi, cache, code không chạy). Độ nhiễu lớn hơn chênh lệch → chưa kết luận.
+
 ## 2. Cache và chi phí parse (Quy tắc)
 *   **IF** Hot path đã nằm trong RAM (không còn gọi DB/Redis) mà vẫn chậm/tốn CPU:
     *   **THEN** Nghi can số 1 là deserialize/map chạy mỗi request. Chuyển sang cache GIÁ TRỊ ĐÃ

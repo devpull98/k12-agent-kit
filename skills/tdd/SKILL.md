@@ -6,6 +6,9 @@ not_for: [debugging]
 on_success: [progress-logging, code-review]
 on_failure: [debugging]
 requires_rules:
+  - _global/static-analysis
+  - _global/testing-strategy
+  - _global/codebase-shape
   - _global/error-handling
   - _global/solid
   - _global/clean-code
@@ -27,13 +30,14 @@ Lỡ viết code trước test? **Xóa code đó**, viết test, rồi viết l�
 
 # Steps
 0. Verify `rules/{stack}/architecture.mdc` tồn tại — nếu thiếu, dừng và hướng dẫn dev copy từ `rules/_template/`.
-1. Đọc BDD spec + tech design (nếu có), xác định behavior cần test (1 scenario `SC{N}` / 1 acceptance criterion mỗi vòng).
+1. Đọc BDD spec + tech design (nếu có), chọn loại test theo `_global/testing-strategy`, đọc mẫu code theo `_global/codebase-shape`; xác định behavior cần test (1 scenario `SC{N}` / 1 acceptance criterion mỗi vòng).
 2. **RED** — viết 1 test nhỏ nhất mô tả behavior đó.
 3. **Verify RED** — chạy test, xác nhận nó FAIL **đúng lý do** (assertion về behavior chưa có), không phải lỗi compile/typo/import. Test pass ngay → test sai hoặc behavior đã có: sửa test.
 4. **GREEN** — viết code tối thiểu để test pass (được phép xấu, **chưa được coi là xong**). Không thêm tính năng test chưa đòi (YAGNI).
-5. **Verify GREEN** — chạy test đó + test liên quan: pass, không warning mới.
+5. **Verify GREEN** — chạy test đó + test liên quan: pass, không warning mới; `bash scripts/validate-static.sh` sạch.
 6. **REFACTOR bắt buộc** trước khi đóng task: đối chiếu `_global/solid` + `_global/clean-code` + `{stack}/architecture`. God class / `new` infra / tên mơ hồ / hàm dài / magic number / nest 3+ → sửa, giữ test xanh. Không skip vì "feature nhỏ".
-7. Lặp lại cho behavior tiếp theo.
+7. **Verify test giết được lỗi** — bắt buộc khi đụng tính tiền, điểm, xếp hạng, phân quyền: với từng điều kiện/hằng số mới, sửa hỏng code (đảo điều kiện, lệch ±1, đổi hệ số) → chạy test → phải ĐỎ → hoàn nguyên. Còn xanh → thêm test. Ghi số lỗi cấy / số bị bắt vào báo cáo.
+   Lặp lại từ bước 2 cho behavior tiếp theo.
 8. Với bug fix (Prove-It Pattern): viết test tái hiện đúng bug trước (phải fail xác nhận bug tồn tại), rồi mới sửa code, test pass xác nhận đã fix và chặn regression.
 9. Trước khi báo task xong: `verification-before-completion` — chạy full suite + build trong chính message đó.
 

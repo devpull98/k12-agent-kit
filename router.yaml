@@ -213,6 +213,11 @@ routes:
     skill: onboarding
     confidence: strict
 
+  - intent: "chạy tự động trọn việc tới PR, không hỏi giữa chừng"
+    keywords: [poteto, poteto-mode, autopilot, cứ làm đi, đừng hỏi, tự làm hết]
+    skill: poteto-mode
+    confidence: strict
+
 fallback:
   mode: free-match
   scan: skills/*/SKILL.md

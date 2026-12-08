@@ -19,13 +19,16 @@ Biến skill từ "gợi ý" thành **quy trình bắt buộc**. Nếu có ≥1%
 
 User nói "bỏ qua TDD lần này" → làm theo user, ghi lý do vào `_context.md`. Agent tự thấy "không cần TDD" → **không được**.
 
+# Mức tự chủ
+Dòng `Autonomy:` ở đầu phiên. `auto` → có việc cần thực thi thì **luôn** load `poteto-mode` trước (kể cả bug nhỏ) và đi tới commit + PR — bật `auto` nghĩa là user đã yêu cầu commit/push nhánh làm việc; mọi bước hỏi/xin duyệt trong skill được thay theo `_global/autonomy`. Vẫn dừng trước merge, deploy, dữ liệu thật, secret.
+
 # Steps (trước mỗi phản hồi)
 1. Có work item cho việc này? (branch `<type>/<ID>-…` hoặc `docs/work/INDEX.md`) → đọc `docs/work/<ID>-<slug>/_context.md` TRƯỚC, nối tiếp `next_skill`. Chưa có → `work-tracker` tạo item trước khi làm.
 2. Khớp intent với `router.yaml` (hook `route-hint` đã gợi ý — vẫn tự kiểm `not_for_skills`).
 3. Chọn skill theo thứ tự: **process skill trước** (brainstorming, debugging, clarify-spec) → **execution skill sau** (tdd, executing-plans, tech-docs).
    - "Làm feature X" → brainstorming trước, không nhảy vào code.
    - "Sửa bug Y" → debugging trước, không sửa đoán.
-4. Load skill (Skill tool), **thông báo**: "Đang dùng skill `<name>` để <mục đích>".
+4. Load skill (Skill tool) rồi **đọc mọi file trong `requires_rules`** (`rules/<tên>.mdc` ở project, không có thì ở thư mục kit; `cat` một lần, đã đọc trong phiên thì thôi) — Skill tool không tự nạp rule. **Thông báo**: "Đang dùng skill `<name>` để <mục đích>".
 5. Skill có checklist → tạo todo cho TỪNG mục, làm tuần tự.
 6. Trước khi tuyên bố xong bất cứ thứ gì → `verification-before-completion`.
 7. Xong skill → `bash scripts/work.sh set <ID> status=… phase=… last_skill=… next_skill=…` theo `on_success`, rồi `work.sh index`.
@@ -41,7 +44,7 @@ User nói "bỏ qua TDD lần này" → làm theo user, ghi lý do vào `_contex
 | "Skill này overkill" | Đã có skill thì dùng. Fast track có sẵn cho việc nhỏ. |
 | "Mình nhớ skill này rồi" | Skill thay đổi theo version. Đọc bản hiện tại. |
 | "Làm nhanh 1 cái trước đã" | Không hành động nào trước khi kiểm skill. |
-| "Spec rõ rồi, khỏi BDD" | Quyết định track (standard/fast) là của user/plan, không phải cảm giác. |
+| "Spec rõ rồi, khỏi BDD" | Track chọn theo tiêu chí trong canonical-flow hoặc do user, không phải cảm giác. |
 | "Test pass rồi, xong" | Chưa chạy lại trong message này = chưa có bằng chứng. |
 
 # Loại skill

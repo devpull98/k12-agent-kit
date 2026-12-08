@@ -17,7 +17,7 @@ QC_STACK=""
 cfgval() {
   grep -E "^$1:" "$CFG" 2>/dev/null \
     | head -1 | sed "s/^$1:[[:space:]]*//; s/[[:space:]]*#.*$//; s/[[:space:]]*$//" \
-    | tr -d '\r' | sed 's/^"\(.*\)"$/\1/'
+    | tr -d '\r' | sed 's/^"\(.*\)"$/\1/' || true  # thiếu key ≠ lỗi (pipefail)
 }
 
 if [[ -f "$CFG" ]]; then
@@ -28,7 +28,9 @@ else
   CONFIG_FILE="(chưa có project-context.yaml — copy từ kit root và điền stack:)"
 fi
 
-AGENTS_CONTENT=$(cat "$ROOT/AGENTS.md")
+# Mức tự chủ (rules/_global/autonomy.mdc): env cá nhân > project > guided.
+AUTONOMY="${KIT_AUTONOMY:-$(cfgval autonomy)}"
+[[ "$AUTONOMY" == "auto" ]] || AUTONOMY="guided"
 
 # Stack rules check
 STACK_STATUS=""
@@ -72,6 +74,7 @@ CONTEXT="Stack: ${STACK:-unset} | Config: $CONFIG_FILE"
 [[ -n "$TEST_RUNNER" ]] && CONTEXT="$CONTEXT | Test runner: $TEST_RUNNER"
 [[ -n "$QC_STACK" ]] && CONTEXT="$CONTEXT | QC stack: $QC_STACK"
 CONTEXT="$CONTEXT
+Autonomy: $AUTONOMY (rules/_global/autonomy.mdc trong $ROOT)
 
 $STACK_STATUS
 $PRINCIPLES
@@ -80,7 +83,7 @@ $GOVERNANCE
 
 $BOOTSTRAP
 
-$AGENTS_CONTENT"
+Chi tiết kit (đọc khi cần): $ROOT/AGENTS.md"
 
 if command -v jq >/dev/null 2>&1; then
   jq -n --arg ctx "$CONTEXT" \

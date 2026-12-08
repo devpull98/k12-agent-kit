@@ -6,6 +6,7 @@ not_for: [dev tự viết unit test — dùng tdd skill, debug lỗi đang xảy
 on_success: [shipping]
 on_failure: [bug-flow]
 requires_rules:
+  - _global/testing-strategy
   - "{stack}/test-patterns"
 ---
 
@@ -24,7 +25,7 @@ Chạy pipeline QC độc lập với dev — từ BDD spec đến automated tes
 
 ## Bước 1 — QC Analyze
 - Đọc BDD spec, liệt kê tất cả scenarios (SC1, SC2...)
-- Xác định scope: bao nhiêu scenario cần cover, loại test nào (unit/integration/e2e)
+- Xác định scope: bao nhiêu scenario cần cover, loại test nào (theo `_global/testing-strategy`)
 - Phát hiện **DOC_GAPS**: scenario mơ hồ, thiếu `Then` đủ cụ thể, missing error case
 - Nếu có DOC_GAPS → stop, báo cáo cho dev/PO bổ sung spec trước khi tiếp tục
 
