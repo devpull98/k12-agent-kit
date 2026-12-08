@@ -1,0 +1,28 @@
+---
+name: testing-strategy
+scope: global
+---
+
+# Purpose
+Chọn loại test theo rủi ro của thay đổi. Cách viết theo stack: `{stack}/test-patterns`.
+
+# Required
+
+| Thay đổi chạm | Test bắt buộc |
+|---------------|---------------|
+| Logic thuần | Unit |
+| API, DB, cache, queue | **Integration** đi qua biên thật (HTTP + test DB/container). Unit mock hết không thay được |
+| Luồng sống còn của sản phẩm (khai báo trong `docs/principles.md`) | E2E cho luồng đó |
+| Tính tiền, điểm, xếp hạng, phân quyền | Unit + **mutation** trên file đã đổi |
+| Hàm thuần nhiều tổ hợp đầu vào, parser, encode/decode | Property-based |
+| Giao thức/parser nhận dữ liệu không tin cậy | Fuzz |
+
+- **Test phải giết được lỗi:** với logic quan trọng, sửa hỏng code có chủ đích (đảo điều kiện, lệch ±1, bỏ 1 nhánh) → test phải đỏ → hoàn nguyên. Vẫn xanh = test chưa có giá trị. Có tool thì dùng: Stryker, Infection, PIT.
+- Giá trị kỳ vọng lấy từ spec, không tính lại bằng chính code đang test.
+- Loại test bắt buộc mà repo chưa có hạ tầng → dùng loại gần nhất chạy được, ghi phần thiếu vào PR. Thêm dependency test mới là quyết định phải nêu trong PR.
+
+# Forbidden
+- Mock chính thứ đang cần kiểm.
+- Chạy test vào DB hoặc dịch vụ thật (kiểm `.env` trước).
+- Lấy % coverage làm bằng chứng test tốt.
+- Chạy mutation/fuzz toàn repo trong mỗi PR.

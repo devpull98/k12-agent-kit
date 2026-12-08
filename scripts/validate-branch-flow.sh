@@ -8,7 +8,9 @@
 # Exit 0 = OK/skip; Exit 1 = vi phạm.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Project đang đứng, không phải thư mục script (script có thể chạy từ plugin).
+ROOT="${WORK_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || (cd "$SCRIPT_DIR/.." && pwd))}"
 cd "$ROOT"
 
 echo "=== Branch Flow ==="

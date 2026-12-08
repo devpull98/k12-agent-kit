@@ -12,7 +12,9 @@
 # GOVERNANCE_SKIP=1 → bỏ qua hoàn toàn.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Project đang đứng, không phải thư mục script (script có thể chạy từ plugin).
+ROOT="${WORK_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || (cd "$SCRIPT_DIR/.." && pwd))}"
 cd "$ROOT"
 
 if [[ "${GOVERNANCE_SKIP:-}" == "1" ]]; then

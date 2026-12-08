@@ -28,7 +28,7 @@ Dòng `Autonomy:` ở đầu phiên. `auto` → có việc cần thực thi thì
 3. Chọn skill theo thứ tự: **process skill trước** (brainstorming, debugging, clarify-spec) → **execution skill sau** (tdd, executing-plans, tech-docs).
    - "Làm feature X" → brainstorming trước, không nhảy vào code.
    - "Sửa bug Y" → debugging trước, không sửa đoán.
-4. Load skill (Skill tool), **thông báo**: "Đang dùng skill `<name>` để <mục đích>".
+4. Load skill (Skill tool) rồi **đọc mọi file trong `requires_rules`** (`rules/<tên>.mdc` ở project, không có thì ở thư mục kit; `cat` một lần, đã đọc trong phiên thì thôi) — Skill tool không tự nạp rule. **Thông báo**: "Đang dùng skill `<name>` để <mục đích>".
 5. Skill có checklist → tạo todo cho TỪNG mục, làm tuần tự.
 6. Trước khi tuyên bố xong bất cứ thứ gì → `verification-before-completion`.
 7. Xong skill → `bash scripts/work.sh set <ID> status=… phase=… last_skill=… next_skill=…` theo `on_success`, rồi `work.sh index`.

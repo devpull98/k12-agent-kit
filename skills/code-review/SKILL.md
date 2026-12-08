@@ -10,6 +10,9 @@ triggers:
     THEN: Kích hoạt skill này để đánh giá chất lượng.
 requires_rules:
   - _global/code-navigation
+  - _global/static-analysis
+  - _global/testing-strategy
+  - _global/codebase-shape
   - _global/security-baseline
   - _global/observability
   - _global/performance-baseline
@@ -35,6 +38,9 @@ Review hời hợt bỏ lọt lỗi bảo mật, code bẩn, hoặc lỗi logic 
 
 *   **IF** Diff đổi hành vi hoặc chữ ký của code dùng chung:
     *   **THEN** Tìm nơi khác có thể hỏng (caller, JSON trả ra, cột DB, repo khác), nêu **điều kiện khiến thay đổi an toàn** và chạy code/test chứng minh. Không chứng minh được → ghi `chưa chứng minh`.
+
+*   **IF** Thiếu loại test bắt buộc theo `_global/testing-strategy`, test vẫn xanh khi code bị sửa hỏng, hoặc chép mẫu bị cấm (`_global/codebase-shape`):
+    *   **THEN** Required. Tắt rule lint/type không có lý do → Required.
 
 ## 2. Gác cổng an toàn (Quy tắc)
 *   **IF** Nhánh code chưa chạy thành công toàn bộ test suite (`dev_selftest` chưa pass):

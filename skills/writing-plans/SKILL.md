@@ -9,6 +9,8 @@ on_failure: [bdd-specification, tech-docs]
 requires_rules:
   - _global/context-engineering
   - _global/code-navigation
+  - _global/testing-strategy
+  - _global/codebase-shape
   - _global/sdd-gate
   - _global/doc-scoping
 ---

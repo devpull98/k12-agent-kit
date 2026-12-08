@@ -7,13 +7,20 @@ Theo dõi thay đổi của kit `uniclass-workflow`. Format theo `templates/chan
 
 ### Added
 - Chế độ tự động: rule `_global/autonomy` (`guided` mặc định | `auto`), skill `poteto-mode` phỏng theo pstack. `auto` bỏ bước chờ người duyệt, giữ nguyên test, gate và `git-guard`; luôn dừng trước merge/deploy. Bật bằng `/poteto-mode`, `KIT_AUTONOMY=auto` hoặc `autonomy: auto`.
-- CodeGraph tùy chọn: rule `_global/code-navigation`, gắn vào 6 skill; `onboarding` hỏi cài.
+- CodeGraph tùy chọn: rule `_global/code-navigation`, gắn vào skill; `onboarding` hỏi cài.
+- Static analysis: rule `_global/static-analysis`, gate `scripts/validate-static.sh` chạy `static_checks` của project trên file đã đổi.
+- Testing: rule `_global/testing-strategy` — chọn loại test theo rủi ro, kiểm test có giết được lỗi không.
+- Codebase shape: rule `_global/codebase-shape`, mục "Mẫu code" trong `principles-template`.
+- CI GitLab: `templates/ci/gitlab-quality.yml`; `audit-branch-flow.sh` nhận biết GitLab.
 
 ### Changed
 - `debugging` (kiểm giả định sau 2 fix hỏng), `code-review` (chứng minh điều kiện an toàn), `performance-optimization` (giải thích số đo).
 
 ### Fixed
 - `hooks/session-start` xuất ~12 KB nên Claude Code cắt còn 2 KB, mất phần lớn `using-kit`. Bỏ phần chép `AGENTS.md`, chỉ trỏ đường dẫn. Hook cũng không còn chết im lặng khi `project-context.yaml` thiếu `test_runner`/`qc_stack`.
+- Gate chạy từ plugin kiểm chính kit nên **báo pass giả**; giờ kiểm project đang đứng. Project có thể thấy gate đỏ lần đầu — đó là lỗi trước đây bị che.
+- `validate-sdd-gate.sh`: repo dùng `master` chỉ được so với `HEAD~1`; commit `[fast-track]` của người khác trên nhánh gốc làm gate bỏ qua.
+- `using-kit`: agent không đọc file trong `requires_rules` vì Skill tool không tự nạp; giờ bắt buộc đọc.
 
 ## [0.6.2] - 2026-12-08
 

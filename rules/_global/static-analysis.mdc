@@ -1,0 +1,28 @@
+---
+name: static-analysis
+scope: global
+---
+
+# Purpose
+Để máy bắt lỗi type, import, biến chưa khai báo trước khi người hoặc production bắt.
+
+# Required
+- Project khai báo `static_checks` trong `project-context.yaml`. Gate: `bash scripts/validate-static.sh`.
+- Tối thiểu phải bắt: biến chưa khai báo, import/export sai, lỗi type (stack có type).
+- Chạy gate sau mỗi vòng GREEN và trước commit. File đã đụng phải sạch.
+- Nợ cũ: dùng baseline của tool (PHPStan `--generate-baseline`, ESLint `--suppress-all`). Baseline chỉ được giảm.
+
+| Stack | `static_checks` gợi ý (chỉ dùng tool project đã cài) |
+|-------|------|
+| nodejs / react | `npx --no-install eslint --quiet {files:js,jsx,ts,tsx}` · `npx --no-install tsc --noEmit` (có TS) |
+| laravel | `vendor/bin/phpstan analyse --no-progress` · tối thiểu `for f in {files:php}; do php -l "$f" \|\| exit 1; done` |
+| golang | `go vet ./...` |
+| spring | `mvn -q -DskipTests test-compile` |
+| flutter | `flutter analyze --no-fatal-infos` |
+
+Monorepo: bỏ `{files}`, viết `cd modules/x && <lệnh>`.
+
+# Forbidden
+- Tắt rule, thêm `eslint-disable` / `@ts-ignore` / `any` / `@phpstan-ignore` hay nới baseline chỉ để gate xanh. Thật sự cần → comment lý do trên dòng đó.
+- Tắt lint/type check lúc build (`ignoreDuringBuilds`, `ignoreBuildErrors`) mà CI không chạy thay.
+- Coi `static_checks` chưa khai báo là đã pass.

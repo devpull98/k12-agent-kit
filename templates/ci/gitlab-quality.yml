@@ -1,0 +1,33 @@
+# GitLab CI: gate của kit trên merge request. Copy thành .gitlab/kit-quality.yml trong project rồi:
+#   1. .gitlab-ci.yml:  include: [{ local: .gitlab/kit-quality.yml }]   (đã có include → thêm 1 dòng vào list)
+#   2. Thêm `quality` vào ĐẦU list `stages:`.
+#   3. Sửa các chỗ ghi SỬA bên dưới. Copy scripts/ của kit vào repo.
+#   4. Settings → Merge requests → bật "Pipelines must succeed".
+# ⚠ Trước khi merge: file này bật pipeline cho MR. Job cũ dùng `rules:` (nhất là `changes:`) mà không có điều kiện
+#   $CI_COMMIT_BRANCH có thể chạy theo MR và BUILD/DEPLOY NHẦM. Kiểm từng job bằng CI Lint. Job dùng `only: [tên-nhánh]` an toàn.
+# Push lên nhánh không chạy gate này.
+
+.kit-mr:
+  stage: quality
+  # tags: [build-shell]     # SỬA: tag runner của project
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    GIT_DEPTH: "0"          # script cần lịch sử đầy đủ
+    GITHUB_HEAD_REF: $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME   # tên biến validate-branch-flow.sh đọc
+    GITHUB_BASE_REF: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+  before_script:
+    - git fetch -q origin "+refs/heads/*:refs/remotes/origin/*"
+
+kit-branch-flow:
+  extends: .kit-mr
+  script:
+    - bash scripts/validate-branch-flow.sh
+
+kit-static-and-test:
+  extends: .kit-mr
+  # image: node:22          # SỬA: bỏ dòng này nếu dùng shell runner
+  script:
+    - npm ci                # SỬA: lệnh cài dependency
+    - bash scripts/validate-static.sh "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    - npm test              # SỬA: lệnh test — KHÔNG trỏ vào DB/dịch vụ thật

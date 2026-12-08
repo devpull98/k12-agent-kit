@@ -7,6 +7,8 @@ on_failure: [brainstorming]
 requires_rules:
   - _global/git-safety
   - _global/agent-models
+  - _global/static-analysis
+  - _global/codebase-shape
 ---
 
 # Purpose
@@ -47,6 +49,8 @@ Tự động hóa hoàn toàn quy trình onboarding của lập trình viên và
     *   Kiểm tra thư mục `rules/{stack}/` xem đã có file `architecture.mdc` chưa.
     *   Nếu chưa có $\rightarrow$ Tự động sao chép các file mẫu `.mdc` từ `rules/_template/` sang thư mục `rules/{stack}/` của dự án và báo cho lập trình viên biết để điền các convention riêng (nếu có).
 3b. **Module registry (`docs/modules.yaml`):** copy `templates/modules.template.yaml`, liệt kê module thật (key, PREFIX, paths code, aliases). Repo đã có `docs/work/` → chạy `bash scripts/work.sh migrate` (dry-run) và đặt `work_items_strict: false` tới khi migrate xong (skill `work-tracker` §D).
+3b2. **Static checks (`_global/static-analysis`):** dò tool đã cài (package.json, composer.json, go.mod…), chạy thử từng lệnh, ghi lệnh chạy được vào `static_checks`. Không có tool nào → báo user, không tự cài.
+3b3. **Mẫu code (`_global/codebase-shape`):** đọc code, đề xuất 2–3 "mẫu nên theo" và "mẫu cấm chép" kèm `file:line`, cùng 3–5 luồng sống còn → ghi vào `docs/principles.md` (từ `templates/principles-template.md`), user xác nhận.
 3c. **CodeGraph (tùy chọn, `_global/code-navigation`):** hỏi user có muốn cài không; đồng ý → `npm i -g @colbymchenry/codegraph`, `codegraph telemetry off` (hoặc để user chọn bật), `codegraph install`, `codegraph init`, thêm `.codegraph/` vào `.gitignore`. Không → bỏ qua, kit dùng grep.
 4.  **Cài đặt Git Hooks:**
     *   Thực thi lệnh shell cài đặt Git Hook chặn AI-spam:
@@ -55,7 +59,7 @@ Tự động hóa hoàn toàn quy trình onboarding của lập trình viên và
         ```
 4b. **Branch flow (`rules/_global/git-safety.mdc`):**
     *   Hỏi user: *"Nhánh production là `master` hay `main`? Nhánh tích hợp để QC tên gì (`test`/`dev`)?"* → điền block `git:` (`production_branch`, `integration_branch`) trong `project-context.yaml`.
-    *   Copy từ kit (plugin root) vào repo project: `scripts/validate-branch-flow.sh`, `scripts/audit-branch-flow.sh` (+ `scripts/governance-check.sh` nếu dùng full gate), `templates/ci/branch-flow.yml` → `.github/workflows/branch-flow.yml`, `templates/ci/back-merge.yml` → `.github/workflows/back-merge.yml`. Repo không dùng GitHub Actions → báo user tự chuyển sang CI của họ, không bịa cấu hình.
+    *   Copy từ kit (plugin root) vào repo project: `scripts/validate-branch-flow.sh`, `scripts/audit-branch-flow.sh` (+ `scripts/governance-check.sh` nếu dùng full gate), `templates/ci/branch-flow.yml` → `.github/workflows/branch-flow.yml`, `templates/ci/back-merge.yml` → `.github/workflows/back-merge.yml`. Copy thêm `scripts/validate-static.sh`. Repo GitLab (có `.gitlab-ci.yml`) → dùng `templates/ci/gitlab-quality.yml` và làm theo hướng dẫn đầu file. CI khác → báo user tự chuyển, không bịa cấu hình.
     *   Kiểm tổng thể: `git fetch origin --prune` rồi chạy `bash scripts/audit-branch-flow.sh` (chỉ đọc) — báo user từng mục ✗/⚠.
         - Chưa có nhánh tích hợp → **hỏi user** trước khi tạo (`git push origin origin/<production>:refs/heads/<integration>`), không tự push.
         - WARN "thiếu N commit" → hướng dẫn back-merge 1 lần qua PR (skill `git-workflow` E), không tự merge.

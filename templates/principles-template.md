@@ -18,6 +18,14 @@
 - Không thay đổi behavior "silent" mà không cập nhật artifact liên quan.
 - Không tạo abstraction mới nếu chưa có lý do đo lường được.
 
+## Mẫu code (`rules/_global/codebase-shape.mdc`)
+| Việc | Nên theo (`file:line`) | Cấm chép (`file:line` + vì sao) |
+|------|------------------------|---------------------------------|
+| (vd: endpoint mới) | | |
+
+## Luồng sống còn (bắt buộc E2E — `rules/_global/testing-strategy.mdc`)
+- (vd: đăng nhập)
+
 ## Delivery Tracks
 ### Standard
 - Dùng cho thay đổi có business logic/API/DB.

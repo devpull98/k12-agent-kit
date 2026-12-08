@@ -42,10 +42,13 @@ echo "[2] File trong repo"
 if [[ -f scripts/governance-check.sh ]] && ! grep -q validate-branch-flow scripts/governance-check.sh; then
   warn "scripts/governance-check.sh là bản cũ (chưa gọi validate-branch-flow.sh)" "copy bản mới từ kit"
 fi
-for wf in branch-flow back-merge; do
+if [[ -f .gitlab-ci.yml ]]; then
+  grep -qs validate-branch-flow .gitlab-ci.yml .gitlab/*.yml && ok "GitLab CI gọi validate-branch-flow" \
+    || warn "GitLab CI chưa chạy gate của kit" "copy templates/ci/gitlab-quality.yml"
+else for wf in branch-flow back-merge; do
   [[ -f ".github/workflows/$wf.yml" ]] && ok ".github/workflows/$wf.yml" \
     || warn "thiếu .github/workflows/$wf.yml" "copy templates/ci/$wf.yml (CI khác GitHub Actions → tự chuyển tương đương)"
-done
+done; fi
 if [[ -f .github/workflows/branch-flow.yml ]] && grep -q '\${{ *github.head_ref' .github/workflows/branch-flow.yml \
    && ! grep -q 'HEAD_REF:' .github/workflows/branch-flow.yml; then
   fail "branch-flow.yml là bản cũ — chèn github.head_ref thẳng vào script (script injection)" "copy lại templates/ci/branch-flow.yml"

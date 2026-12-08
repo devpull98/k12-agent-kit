@@ -36,7 +36,7 @@ on_failure: [debugging]
    - Hai fix cùng giả định đều hỏng → viết giả định đó ra và kiểm nó trước khi thử fix thứ ba.
    - Trước review, tìm **điều kiện khiến thay đổi này an toàn** và chạy code chứng minh; không chứng minh được → ghi `chưa chứng minh`.
    - Có số đo → nêu nút thắt, số lần chạy, độ nhiễu.
-5. `verification-before-completion` + `bash scripts/governance-check.sh`. Đỏ thì sửa rồi chạy lại; hết cách mới báo, kèm output.
+5. Đã chạy `code-review` trên diff chưa? Chưa → chạy, kể cả việc nhỏ. Rồi `verification-before-completion` + `bash scripts/governance-check.sh`. Đỏ do thay đổi này → sửa rồi chạy lại. Đỏ sẵn trên nhánh gốc hoặc thuộc work item khác → không sửa lan, ghi vào báo cáo. Static checks chưa cấu hình → ghi rõ là chưa kiểm.
 6. Commit, push nhánh làm việc, mở PR. Không có `gh` → push và đưa link tạo PR. **Không merge.**
 
 # Suy nghĩ → thực tế

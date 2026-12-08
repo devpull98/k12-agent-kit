@@ -5,6 +5,7 @@ keywords: [verify, verification, xác minh, done, hoàn thành, bằng chứng, 
 not_for: [thiết kế/brainstorm khi chưa có gì để verify]
 requires_rules:
   - _global/governance
+  - _global/static-analysis
 on_success: []
 on_failure: [debugging]
 ---
@@ -29,6 +30,8 @@ KHÔNG TUYÊN BỐ HOÀN THÀNH NẾU CHƯA CHẠY LỆNH VERIFY TRONG CHÍNH ME
 | Tuyên bố | Bằng chứng cần | KHÔNG đủ |
 |----------|----------------|----------|
 | Test pass | Output test runner: 0 fail, 0 skip ngoài dự kiến | Lần chạy trước, "chắc pass" |
+| Lint/type sạch | `bash scripts/validate-static.sh` exit 0 và **không** báo "CHƯA kiểm" | Build OK, test pass |
+| Test đủ tốt (tiền, điểm, xếp hạng, quyền) | Cấy lỗi vào code → test đỏ → hoàn nguyên, có số cấy/bắt | Test xanh, % coverage |
 | Build OK | Lệnh build exit 0 | Lint pass |
 | Bug fixed | Test tái hiện triệu chứng gốc pass | "Đã sửa code" |
 | Regression test đúng | Fail khi revert fix, pass khi có fix | Chỉ pass 1 lần |

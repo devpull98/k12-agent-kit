@@ -1,0 +1,19 @@
+---
+name: codebase-shape
+scope: global
+---
+
+# Purpose
+Agent bắt chước code xung quanh. Rule này chỉ rõ mẫu nào được chép. Chuẩn code: `_global/solid`, `_global/clean-code`.
+
+# Required
+- Trước khi viết code mới: đọc mục **Mẫu code** trong `docs/principles.md` (mẫu nên theo / mẫu cấm chép). Chưa có → chọn ví dụ theo `{stack}/architecture`, không lấy theo số đông trong repo.
+- File mới ở stack có type: có type ở mọi hàm export; dữ liệu ngoài (HTTP, DB, queue) được parse tại biên.
+- Module chỉ gọi nhau qua phần export công khai; không import vòng.
+- Thay API nội bộ: chuyển hết caller rồi xoá API cũ trong cùng đợt. Chưa xoá được → đánh dấu deprecated kèm ticket và thêm vào "mẫu cấm chép".
+- Xoá dead code: PR riêng; chứng minh không ai gọi bằng `_global/code-navigation` **và** grep tên dạng chuỗi (route, DI, job, template, repo khác).
+
+# Forbidden
+- Chép mẫu đã liệt kê cấm với lý do "cho giống file bên cạnh".
+- Dọn lớn trong PR feature/bugfix, hoặc dọn vùng chưa có test bảo vệ.
+- Tạo file `_old`, `_bak`, `V2` song song mà không có kế hoạch xoá bản cũ.

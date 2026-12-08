@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # SDD gate: code changes must have corresponding spec/BDD artifacts (unless fast/hotfix track).
 # Usage: ./scripts/validate-sdd-gate.sh [base-ref]
-#   base-ref defaults to origin/main, then main, then HEAD~1
+#   base-ref mặc định: git.production_branch trong project-context.yaml, rồi master/main, rồi HEAD~1
 # Env escape hatches: FAST_TRACK=1 | HOTFIX=1 | GOVERNANCE_SKIP=1
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Project đang đứng, không phải thư mục script (script có thể chạy từ plugin).
+ROOT="${WORK_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || (cd "$SCRIPT_DIR/.." && pwd))}"
 cd "$ROOT"
 
 if [[ "${GOVERNANCE_SKIP:-}" == "1" ]]; then
@@ -20,13 +22,11 @@ fi
 
 BASE="${1:-}"
 if [[ -z "$BASE" ]]; then
-  if git rev-parse --verify origin/main >/dev/null 2>&1; then
-    BASE="origin/main"
-  elif git rev-parse --verify main >/dev/null 2>&1; then
-    BASE="main"
-  else
-    BASE="HEAD~1"
-  fi
+  PROD=$(sed -nE 's/^[[:space:]]+production_branch:[[:space:]]*([^[:space:]#]+).*/\1/p' project-context.yaml 2>/dev/null | tr -d "\r\"'" | head -1 || true)
+  BASE="HEAD~1"
+  for r in ${PROD:+"origin/$PROD" "$PROD"} origin/master origin/main master main; do
+    git rev-parse -q --verify "$r^{commit}" >/dev/null 2>&1 && { BASE="$r"; break; }
+  done
 fi
 
 if ! git rev-parse --verify "$BASE" >/dev/null 2>&1; then
@@ -129,8 +129,8 @@ if [[ -n "$BASE" ]] && git rev-parse --verify "$BASE" >/dev/null 2>&1; then
   fi
 fi
 
-# Track marker in commit messages
-if git log "$BASE"...HEAD --format=%s 2>/dev/null \
+# Track marker in commit messages (2 chấm: chỉ commit của nhánh này, không tính commit người khác trên base)
+if git log "$BASE"..HEAD --format=%s 2>/dev/null \
     | grep -qiE '\[(fast-track|hotfix|skip-sdd|wip)\]|^(wip|WIP):'; then
   echo "SKIP: track marker or WIP commit found"
   exit 0
