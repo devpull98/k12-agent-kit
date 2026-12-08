@@ -3,6 +3,12 @@
 Theo dõi thay đổi của kit `uniclass-workflow`. Format theo `templates/changelog-template.md`.
 `sprint-retro` đọc file này để đối chiếu feature ship trong sprint.
 
+## [0.6.2] - 2026-12-08
+
+### Fixed
+- `scripts/validate-sdd-gate.sh` lệch một commit: gate diff `BASE...HEAD`, mà trong hook `commit-msg` thì commit đang tạo **chưa tồn tại** — `HEAD` vẫn là commit trước. Hệ quả: commit thêm code không spec **lọt**, còn commit kế tiếp (thường chỉ sửa doc) lại bị chặn thay. Giờ diff **index** với **merge-base** — index là nội dung sắp commit, merge-base giữ ngữ nghĩa 3 chấm nên thay đổi của người khác trên base không bị tính nhầm. Chạy từ CI thì index trùng `HEAD`, hành vi không đổi.
+- `scripts/tests/validate-sdd-gate.test.sh` (mới): 7 ca self-test cho gate — nhánh sạch, code staged không spec, code kèm spec, code đã commit không spec, chỉ đổi doc, `FAST_TRACK=1`, `GOVERNANCE_SKIP=1`. Ca 2 fail trên code cũ.
+
 ## [0.6.1] - 2026-12-08
 
 ### Added
