@@ -3,6 +3,13 @@
 Theo dõi thay đổi của kit `uniclass-workflow`. Format theo `templates/changelog-template.md`.
 `sprint-retro` đọc file này để đối chiếu feature ship trong sprint.
 
+## [0.6.1] - 2026-12-08
+
+### Added
+- `AI_Agent_Context_Engineering_Standard.md` vào repo (lý thuyết nền: rules vs skills vs workflows, progressive disclosure, context budget, vì sao secrets/runtime data không nằm trong rule), link từ bảng Folder map của `AGENTS.md` dưới vai trò **WHY**.
+- `rules/_global/context-engineering.mdc` — 24 dòng ràng buộc kiểm chứng được rút từ tài liệu trên: đặt tri thức đúng chỗ (rules/skills/workflows), rule global phải nhỏ, progressive disclosure, skill tham chiếu rule thay vì chép, spec cũng là context, cấm secret/runtime data. `globs` phủ `rules/ skills/ workflows/ agents/ docs/specs/ docs/work/**/plan.md`.
+- Rule trên vào `requires_rules` của 5 skill sinh context agent sẽ đọc: `spec-driven-development`, `bdd-specification`, `tech-docs`, `writing-plans`, `writing-skills`.
+
 ## [0.6.0] - 2026-12-08
 
 ### Added

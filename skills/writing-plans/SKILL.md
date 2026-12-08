@@ -7,6 +7,7 @@ on_success: [spec-analyze]
 on_skip: [executing-plans]
 on_failure: [bdd-specification, tech-docs]
 requires_rules:
+  - _global/context-engineering
   - _global/sdd-gate
   - _global/doc-scoping
 ---
