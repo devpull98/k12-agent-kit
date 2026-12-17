@@ -25,11 +25,11 @@ Hai dòng **Status:** và **Severity:** được scripts/work.sh index đọc đ
 | Assignee | {dev / PO / tester / devops} |
 
 ### Bug case classification
-- [ ] Case 1 — Code bug (code ≠ BDD; BDD đúng → Dev fix code)
-- [ ] Case 2 — Spec bug (code đúng theo spec nhưng spec sai → update BDD trước)
-- [ ] Case 3 — Ambiguous spec (BDD mơ hồ → clarify rồi update)
-- [ ] Case 4 — Spec changed (spec update sau khi code done → confirm rồi update code)
-- [ ] Case 5 — Test bug (test sai, code đúng → Tester fix test)
+- [ ] Case 1 — Code bug (code ≠ BDD/Tech Design; tài liệu đúng → Dev fix code)
+- [ ] Case 2 — Design bug (lỗi kiến trúc/concurrency/failure mode/contract → chốt & sửa Tech Design trước)
+- [ ] Case 3 — Spec bug (code đúng theo spec nhưng spec sai/thiếu edge case → sửa Module Spec/BDD trước)
+- [ ] Case 4 — Ambiguous / Changed spec (spec mơ hồ hoặc đổi yêu cầu → chốt & cập nhật Spec/BDD trước)
+- [ ] Case 5 — Test bug (test sai, code & spec đúng → QC/Tester fix test)
 - [ ] Case 6 — Env/Data bug (spec+code+test đều đúng → check infra/data)
 
 ---
@@ -61,11 +61,26 @@ Hai dòng **Status:** và **Severity:** được scripts/work.sh index đọc đ
 
 ---
 
+## Impact Analysis & Chốt phương án (Alignment Gate — BẮT BUỘC trước khi sửa code)
+
+- **Root cause (file:line / nguyên nhân):** ...
+- **Thành phần kỹ thuật bị ảnh hưởng:** API / Event / DB / Cache / Module gọi chéo: ...
+- **Tài liệu cần cập nhật:**
+  - [ ] Module Spec (`docs/specs/modules/...`) — *không đổi / cần sửa: ...*
+  - [ ] BDD (`docs/specs/bdd/...`) — *không đổi / cần sửa: ...*
+  - [ ] System/Tech Design (`docs/specs/tech-design/...`) — *không đổi / cần sửa: ...*
+  - [ ] Contract / tài liệu module liên quan — *không đổi / cần sửa: ...*
+- **Phương án chốt:** ...
+- **Người xác nhận:** QC: `{tên}` · PO/Lead (nếu đổi behavior/contract): `{tên}` · **Ngày chốt:** `{YYYY-MM-DD}`
+
+---
+
 ## Fix history
 
 | Date | Action | By |
 |------|--------|----|
 | {date} | Bug reported | {reporter} |
-| | Fix implemented | |
-| | QC re-verified | |
-| | Closed | |
+| | Impact aligned & docs updated (Docs-first) | |
+| | Prove-It test & fix implemented (`fixed`) | |
+| | Code review (khớp docs) | |
+| | QC re-verified & Closed | |

@@ -1,59 +1,65 @@
 ---
 name: bug-flow
-description: Phân loại bug và xác định hướng fix đúng. Use when tester tìm thấy lỗi sau khi chạy QC, hoặc dev nhận bug report và cần xác định root cause ở tầng nào (code, spec, env).
-keywords: [bug, bug report, lỗi, classify bug, fix bug, bug flow, phân loại lỗi]
-not_for: [debug lỗi kỹ thuật đang chạy — dùng debugging, trace nhiều layer — dùng root-cause-tracing]
+description: Quy trình chuẩn 5 bước xử lý bug từ QC/staging: Triage & Root Cause → Impact Analysis & Chốt phương án (Alignment Gate) → Cập nhật tài liệu liên quan (Docs-first) → Prove-It Fix → Review & QC Verify. Use when QC/tester báo lỗi hoặc dev nhận bug report cần phân loại, chốt tác động và đồng bộ tài liệu trước khi sửa code.
+keywords: [bug, bug report, lỗi, classify bug, fix bug, bug flow, phân loại lỗi, qc bug, impact analysis]
+not_for: [debug lỗi kỹ thuật thuần trong lúc code — dùng debugging, trace nhiều layer — dùng root-cause-tracing]
 on_success: [debugging, tdd]
 on_failure: [root-cause-tracing]
 requires_rules:
+  - _global/work-items
+  - _global/sdd-gate
 ---
 
 # Purpose
-Phân loại đúng loại bug → xác định ai fix, fix ở đâu → tránh sửa sai tầng hoặc sửa code khi thực ra spec sai.
+Chấm dứt tình trạng "nhận bug → sửa code chay → lệch tài liệu". Mọi bug từ QC phải đi qua **phân loại root cause → đánh giá tác động & chốt phương án → cập nhật tài liệu trước → sửa code theo Prove-It → review & QC xác nhận**.
+
+# Hard Gate
+**TUYỆT ĐỐI KHÔNG sửa code logic trước khi hoàn thành Bước 2 (Alignment Gate) và Bước 3 (Docs-first)** — ngoại trừ lỗi Test bug (Case 5) hoặc Env/Data bug (Case 6) không đụng code ứng dụng.
 
 # Inputs
-- Mô tả bug: behavior thực tế vs expected behavior
-- BDD spec liên quan (UC-ID + SC-ID)
-- Code implementation (nếu cần đọc)
+- Mô tả bug từ QC: expected vs actual, steps to reproduce, evidence (log/screenshot)
+- Tài liệu liên quan: Module Spec (`docs/specs/modules/<module>/`), BDD (`.feature`), System/Tech Design (`docs/specs/tech-design/`), code & test
 
-# Steps
+# Steps (5 bước bắt buộc)
 
-## Bước 1 — Đọc spec chain
-Trước khi kết luận bug ở đâu, đọc theo thứ tự:
-BDD spec → (tech-design nếu có) → code → test
+## Bước 1 — Triage & Root Cause
+1. Đọc theo chuỗi: **Module Spec → BDD → Tech Design → Code → Test**.
+2. Phân loại đúng tầng lỗi:
 
-## Bước 2 — Phân loại (6 cases)
-
-| Case | Chẩn đoán | Ai fix | Hành động |
+| Case | Loại lỗi | Chẩn đoán | Chủ trì |
 |---|---|---|---|
-| **1. Code bug** | Code ≠ BDD; BDD đúng | Dev | Sửa code, chạy lại dev test, re-run QC |
-| **2. Spec bug** | Code đúng theo spec nhưng spec sai/thiếu scenario | Dev + PO | Cập nhật BDD spec → dev update code |
-| **3. Ambiguous spec** | BDD mơ hồ, dev và tester hiểu khác nhau | PO/Dev clarify | Làm rõ `Then` → update BDD → re-implement |
-| **4. Spec changed** | Spec được update sau khi code đã done | PO confirm | Bump spec version → dev review impact → update code |
-| **5. Test bug** | Test sai (assert sai, setup sai) — code và spec đều đúng | Tester | Sửa test, không sửa code |
-| **6. Env/Data bug** | Spec + code + test đều đúng — lỗi do config/data/infra | DevOps/Dev | Check logs, env config, data seeding |
+| **1. Code bug** | Logic/code sai | Code ≠ BDD/Tech Design; tài liệu đúng | Dev |
+| **2. Design bug** | Lỗi thiết kế hệ thống | Thiếu xử lý concurrency, failure mode, transaction, contract hoặc module boundary sai | SA/Dev + Lead |
+| **3. Spec bug** | Spec sai/thiếu | Code đúng theo spec nhưng spec sai hoặc thiếu scenario/edge case | PO + Dev |
+| **4. Ambiguous / Changed spec** | Spec mơ hồ hoặc đổi yêu cầu | Dev & QC hiểu khác nhau, hoặc yêu cầu đổi sau khi code xong | PO + Dev + QC |
+| **5. Test bug** | Test sai | Assert/setup test sai; spec + design + code đều đúng | QC/Tester |
+| **6. Env / Data bug** | Hạ tầng / dữ liệu | Spec + code + test đúng; lỗi config, seed data, infra | DevOps / Dev |
 
-## Bước 3 — Tạo bug report (có ID — xem `rules/_global/work-items.mdc`)
-- Bug thuộc item **đang làm** (chưa merge/done) → thêm entry vào `bugs.md` của item đó, heading `## <ID>-B<n> — …`.
-- Bug trên item **đã done** / production → item mới: `bash scripts/work.sh new bug <module> "<tóm tắt>" --fixes <ID gốc> --priority <P0-P3>`.
+3. Ghi bug report có ID theo `templates/bug-report-template.md` (`rules/_global/work-items.mdc`):
+   - Bug thuộc item **đang làm** (chưa merge/done) → thêm entry `## <ID>-B<n> — …` vào `docs/work/<ID>-<slug>/bugs.md`.
+   - Bug trên item **đã done** / staging / production → tạo item mới: `bash scripts/work.sh new bug <module> "<tóm tắt>" --fixes <ID gốc> --priority <P0-P3>`.
 
-Nội dung theo `templates/bug-report-template.md`:
-- UC-ID + SC-ID bị ảnh hưởng
-- Case phân loại (1-6)
-- Steps to reproduce
-- Expected vs actual
-- Evidence (log, screenshot, test output)
+## Bước 2 — Impact Analysis & Chốt phương án (Alignment Gate — BẮT BUỘC trước khi sửa code)
+1. **Rà soát tác động chéo (Impact Analysis):** liệt kê toàn bộ thành phần và tài liệu liên quan bị ảnh hưởng:
+   - **Tài liệu:** Module Spec, BDD (`.feature`), System/Tech Design (API/Event/DB/Concurrency).
+   - **Thành phần kỹ thuật:** API contract, DB schema/migration, Event/Queue, Cache key/invalidation, **các module/service khác gọi chéo**.
+   - Kể cả **Case 1 (Code bug)**: kiểm tra xem bug có lộ ra **edge case / ràng buộc mới** chưa từng được ghi trong BDD hoặc Tech Design không.
+2. **Chốt phương án (Alignment Gate):** trình bày ngắn gọn (*Root cause + Hướng sửa + Danh sách tài liệu/thành phần bị ảnh hưởng*) để **chốt với QC** (và **PO/Lead** nếu thay đổi behavior, API/Event contract, DB schema, hoặc kiến trúc). Ghi kết quả chốt vào bug report.
 
-## Bước 4 — Route đến đúng người
-- Case 1, 4 → Dev fix code
-- Case 2, 3 → PO + Dev update spec trước, rồi dev mới fix code
-- Case 5 → Tester tự fix test
-- Case 6 → DevOps hoặc Dev check infra
+## Bước 3 — Cập nhật Tài liệu trước (Docs-first)
+- Cập nhật **Module Spec / BDD / Tech Design** (và hợp đồng của các module liên quan nếu có) cho khớp với phương án vừa chốt ở Bước 2 — bao gồm cả edge case mới phát hiện từ Case 1.
+- Đánh dấu đã cập nhật từng file trong mục **Tài liệu đã cập nhật** của bug report.
 
-## Bước 5 — Verify sau fix
-- Dev fix xong → chạy lại `qc-automation` từ bước Run (không cần analyze lại)
-- Cập nhật dòng `**Status:**` của bug: open → fixed → verified/closed (hoặc `work.sh set <ID> status=done` nếu bug là item riêng), rồi `bash scripts/work.sh index`
+## Bước 4 — Fix theo Prove-It (`debugging` → `tdd`)
+- Chuyển sang `debugging` / `tdd`:
+  1. Viết test tái hiện lỗi chạy **FAIL** trước khi sửa code (Prove-It Pattern).
+  2. Sửa code tối giản đúng root cause (không tiện tay refactor lan man).
+  3. Chạy test mới + full test suite xác nhận **PASS**; cập nhật `dev_selftest: pass`.
+
+## Bước 5 — Review & QC Verify
+1. **`code-review`**: ngoài kiểm chất lượng code, reviewer **bắt buộc kiểm tra đối chiếu**: *code sửa đã khớp 100% với tài liệu (BDD/Tech Design/Module Spec) vừa cập nhật ở Bước 3 chưa?*
+2. **QC Verify**: bàn giao QC chạy lại kịch bản bug + regression liên quan (chạy lại `qc-automation` từ bước Run nếu có).
+3. **Đóng bug**: chỉ chuyển `**Status:**` sang `verified` / `closed` sau khi QC xác nhận pass (Dev chỉ đặt `fixed`), rồi chạy `bash scripts/work.sh index`.
 
 # Output
-- Bug report với case classification + người phụ trách + trạng thái
-- Không bao giờ sửa code khi chưa xác định đúng case — sai tầng sửa là lãng phí
+- Bug report đầy đủ: phân loại + Impact Analysis + xác nhận chốt (Alignment Gate) + danh sách tài liệu đã đồng bộ + bằng chứng Prove-It test & QC verify.

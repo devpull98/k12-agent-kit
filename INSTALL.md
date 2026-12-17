@@ -1,6 +1,6 @@
 # Cài đặt & Thiết lập Môi trường (Installation Guide)
 
-Tài liệu này hướng dẫn cách cài đặt bộ công cụ `uniclass-workflow` (thuộc repo `k12-agent-kit`) vào môi trường làm việc của bạn (Claude Code, Cursor, Windsurf...).
+Tài liệu này hướng dẫn cách cài đặt bộ công cụ `uniclass-workflow` (thuộc repo `k12-agent-kit`) vào môi trường làm việc của bạn (**Claude Code**, **Antigravity**, **Gemini CLI**, Cursor, Windsurf...).
 
 ---
 
@@ -59,7 +59,48 @@ Tùy thuộc vào IDE và quy trình làm việc của bạn, hãy chọn một 
 
 ---
 
-### Cách B: Sao chép thủ công vào Project (Dành cho Cursor, Windsurf, v.v.)
+### Cách B: Cài đặt dạng Antigravity Plugin
+*Bộ kit đã sẵn cấu trúc native plugin của Antigravity (`plugin.json`, `hooks.json`, `rules/AGENTS.md`, `skills/`, `agents/`).*
+
+**Cài toàn cục (dùng cho mọi project trên máy):**
+1. Clone hoặc copy repo vào thư mục plugin của Antigravity:
+   - **Windows (PowerShell):**
+     ```powershell
+     git clone https://github.com/devpull98/k12-agent-kit "$env:USERPROFILE\.gemini\config\plugins\uniclass-workflow"
+     ```
+   - **macOS / Linux:**
+     ```bash
+     git clone https://github.com/devpull98/k12-agent-kit ~/.gemini/config/plugins/uniclass-workflow
+     ```
+2. Mở mục **Customizations / Plugins** trong Antigravity để kiểm tra plugin `uniclass-workflow` đang bật (nếu UI chưa kịp cập nhật thư mục mới thì refresh hoặc khởi động lại app).
+
+**Hoặc dùng theo từng workspace (không cần copy vào `~/.gemini/config/plugins/`):**
+Tạo file `.agents/plugins.json` ở root dự án trỏ về thư mục chứa kit:
+```json
+{
+  "entries": [
+    { "path": "/duong-dan-toi-folder-chua-kit" }
+  ]
+}
+```
+*(Lưu ý: `entries[].path` quét 1 cấp con, nên trỏ vào thư mục cha chứa thư mục `k12-agent-kit`.)*
+
+---
+
+### Cách C: Cài đặt dạng Gemini CLI Extension
+*Bộ kit đã sẵn `gemini-extension.json` (`contextFileName: "GEMINI.md"`) và thư mục `skills/` tự động được Gemini CLI nạp.*
+
+```bash
+# Cài trực tiếp từ GitHub
+gemini extensions install https://github.com/devpull98/k12-agent-kit
+
+# Hoặc cài từ thư mục local
+gemini extensions install "<đường-dẫn-tới-thư-mục-kit>"
+```
+
+---
+
+### Cách D: Sao chép thủ công vào Project (Dành cho Cursor, Windsurf, v.v.)
 *Dùng khi bạn không sử dụng Claude Code CLI toàn cục, hoặc muốn nhúng trực tiếp bộ công cụ vào một repository cụ thể để chạy với các AI IDE khác.*
 
 1. **Sao chép mã nguồn:**
@@ -108,4 +149,4 @@ Nếu bạn muốn gỡ cài đặt plugin global khỏi Claude Code:
 /plugin uninstall uniclass-workflow
 ```
 
-Đối với cài đặt thủ công (Cách B), bạn chỉ cần xóa thư mục `.claude/uniclass-workflow/` và phần cấu hình hook tương ứng trong `.claude/settings.json`.
+Đối với cài đặt thủ công (Cách D), bạn chỉ cần xóa thư mục `.claude/uniclass-workflow/` và phần cấu hình hook tương ứng trong `.claude/settings.json`.

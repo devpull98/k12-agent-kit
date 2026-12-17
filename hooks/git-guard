@@ -7,17 +7,30 @@
 #   đủ cho lệnh git agent thường gõ; gate cứng cuối cùng vẫn là CI + branch protection.
 set -uo pipefail
 
-[[ "${GIT_GUARD:-}" == "off" ]] && exit 0
+AGY=0
+[[ "${1:-}" == "--antigravity" ]] && AGY=1
 
-RAW="$(cat)"
-if command -v jq >/dev/null 2>&1; then
-  CMD=$(printf '%s' "$RAW" | jq -r '.tool_input.command // empty' 2>/dev/null)
-else
-  CMD=$(printf '%s' "$RAW" | sed -n 's/.*"command"[[:space:]]*:[[:space:]]*"\(\([^"\\]\|\\.\)*\)".*/\1/p' | head -1 | sed 's/\\n/\n/g; s/\\"/"/g')
-fi
-[[ "$CMD" =~ (^|[^[:alnum:]_-])(git|gh)[[:space:]] ]] || exit 0
+allow_exit() { [[ $AGY -eq 1 ]] && printf '{}\n'; exit 0; }
+[[ "${GIT_GUARD:-}" == "off" ]] && allow_exit
 
+RAW="$(cat || true)"
 PROJ="${CLAUDE_PROJECT_DIR:-$PWD}"
+if [[ $AGY -eq 1 ]]; then
+  if command -v jq >/dev/null 2>&1; then
+    CMD=$(printf '%s' "$RAW" | jq -r '.toolCall.args.CommandLine // .toolCall.args.command // empty' 2>/dev/null)
+    AGY_CWD=$(printf '%s' "$RAW" | jq -r '.cwd // .workspacePaths[0] // empty' 2>/dev/null)
+    [[ -n "$AGY_CWD" ]] && PROJ="$AGY_CWD"
+  else
+    CMD=$(printf '%s' "$RAW" | sed -n 's/.*"CommandLine"[[:space:]]*:[[:space:]]*"\(\([^"\\]\|\\.\)*\)".*/\1/p' | head -1 | sed 's/\\n/\n/g; s/\\"/"/g')
+  fi
+else
+  if command -v jq >/dev/null 2>&1; then
+    CMD=$(printf '%s' "$RAW" | jq -r '.tool_input.command // empty' 2>/dev/null)
+  else
+    CMD=$(printf '%s' "$RAW" | sed -n 's/.*"command"[[:space:]]*:[[:space:]]*"\(\([^"\\]\|\\.\)*\)".*/\1/p' | head -1 | sed 's/\\n/\n/g; s/\\"/"/g')
+  fi
+fi
+[[ "$CMD" =~ (^|[^[:alnum:]_-])(git|gh)[[:space:]] ]] || allow_exit
 cfg() {
   local v=""
   [[ -f "$PROJ/project-context.yaml" ]] && v=$(grep -E "^[[:space:]]+$1:" "$PROJ/project-context.yaml" | head -1 | sed -E "s/^[^:]+:[[:space:]]*//; s/[[:space:]]*#.*//; s/[\"']//g" | tr -d '\r')
@@ -31,12 +44,20 @@ is_protected() { [[ "$1" == "$PROD" || "$1" == "$INT" || "$1" == main || "$1" ==
 is_int() { local r="${1#refs/heads/}"; [[ "$r" == "$INT" || "$r" == */"$INT" ]]; }
 
 block() {
-  {
-    echo "⛔ git-guard: $1"
-    echo "   Sửa: $2"
-    echo "   Quy ước: rules/_global/git-safety.mdc · Thủ tục: skill git-workflow."
-    echo "   Thật sự cần ngoại lệ → dừng lại, hỏi user (agent không tự bỏ qua guard)."
-  } >&2
+  local msg="⛔ git-guard: $1
+   Sửa: $2
+   Quy ước: rules/_global/git-safety.mdc · Thủ tục: skill git-workflow.
+   Thật sự cần ngoại lệ → dừng lại, hỏi user (agent không tự bỏ qua guard)."
+  if [[ $AGY -eq 1 ]]; then
+    if command -v jq >/dev/null 2>&1; then
+      jq -n --arg r "$msg" '{decision:"deny",reason:$r}'
+    else
+      local esc; esc=$(printf '%s' "$msg" | tr -d '\r' | awk '{ gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); gsub(/\t/,"\\t"); printf "%s\\n", $0 }')
+      printf '{"decision":"deny","reason":"%s"}\n' "$esc"
+    fi
+    exit 0
+  fi
+  printf '%s\n' "$msg" >&2
   exit 2
 }
 
@@ -124,4 +145,4 @@ while IFS= read -r seg; do
   esac
 done < <(printf '%s\n' "$CMD" | sed -E 's/(&&|\|\||;|\|)/\n/g')
 
-exit 0
+allow_exit

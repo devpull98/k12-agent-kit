@@ -1,0 +1,12 @@
+{
+  "name": "uniclass-workflow",
+  "displayName": "Uniclass Workflow (K12 Agent Kit)",
+  "version": "0.7.0",
+  "description": "System Design, Spec-Driven Development, TDD, and Git branch-flow safety kit with intent router and stack-scoped rules.",
+  "author": "devpull98",
+  "suggestedPrompts": [
+    "Thiết kế hệ thống (tech-docs) cho tính năng mới",
+    "Review kiến trúc và kế hoạch (spec-analyze) trước khi code",
+    "Tôi đang ở bước nào trong quy trình (next-step)?"
+  ]
+}

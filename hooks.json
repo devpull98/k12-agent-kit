@@ -1,0 +1,30 @@
+{
+  "uniclass-workflow": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "bash ./hooks/session-start --antigravity",
+        "timeout": 10
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "bash ./hooks/route-hint --antigravity",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ./hooks/git-guard --antigravity",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

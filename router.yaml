@@ -37,11 +37,11 @@ routes:
     notes: "Có Product Brief rồi mới clarify; ý tưởng còn thô → brainstorming"
     confidence: strict
 
-  - intent: "kiểm nhất quán spec ↔ BDD ↔ tech design ↔ plan trước khi implement"
-    keywords: [analyze, consistency, cross-artifact, spec analyze, requirement checklist, checklist spec, phân tích nhất quán]
+  - intent: "review thiết kế hệ thống & kiểm nhất quán spec ↔ tech design ↔ plan trước khi implement"
+    keywords: [analyze, architecture review, design review, review thiết kế, consistency, cross-artifact, spec analyze, phân tích nhất quán]
     skill: spec-analyze
     not_for_skills: [code-review]
-    notes: "Read-only, chạy TRƯỚC implement."
+    notes: "Read-only Architecture & Design Review, chạy TRƯỚC implement."
     confidence: strict
 
   - intent: "thực thi plan đã duyệt theo từng task (inline hoặc subagent)"
@@ -72,8 +72,8 @@ routes:
     not_for_skills: [spec-driven-development, tdd]
     confidence: strict
 
-  - intent: "viết tech design doc trước khi code"
-    keywords: [tech design, api contract, thiết kế kỹ thuật, db schema, endpoint design, tech docs]
+  - intent: "thiết kế hệ thống & viết tech design doc trước khi code"
+    keywords: [tech design, system design, architecture, adr, trade-off, api contract, thiết kế kỹ thuật, thiết kế hệ thống, db schema, endpoint design, tech docs]
     skill: tech-docs
     not_for_skills: [tdd, bdd-specification]
     confidence: strict
