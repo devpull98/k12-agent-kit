@@ -23,7 +23,7 @@ prs: []                 # link/số PR
 last_skill: ""          # skill vừa xong
 next_skill: ""          # skill kế (on_success của last_skill)
 dev_selftest: pending   # pending|pass|fail   — dev đặt sau implement (có bằng chứng)
-qc_status: pending      # pending|pass|fail|na — tester đặt sau qc-automation (na = fast/hotfix)
+qc_status: na           # pending|pass|fail|na — mặc định na nếu không chạy làn QC riêng (REQUIRE_QC=1 để bắt buộc pass)
 ---
 # <ID> — <TITLE>
 

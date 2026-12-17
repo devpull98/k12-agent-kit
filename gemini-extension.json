@@ -1,0 +1,6 @@
+{
+  "name": "uniclass-workflow",
+  "version": "0.7.0",
+  "description": "System Design, Spec-Driven Development, TDD, and Git branch-flow safety kit with intent router and stack-scoped rules.",
+  "contextFileName": "GEMINI.md"
+}

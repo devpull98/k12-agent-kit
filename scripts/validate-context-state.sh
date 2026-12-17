@@ -8,7 +8,7 @@
 #   ./scripts/validate-context-state.sh                          # scan mọi docs/work/*/
 #
 # Ship-ready khi: dev_selftest=pass  &&  qc_status ∈ {pass,na}
-# Escape hatch: FAST_TRACK=1 | HOTFIX=1 → qc_status=na được chấp nhận, vẫn cần dev_selftest.
+# Mặc định qc_status=na được chấp nhận ở mọi track; bật REQUIRE_QC=1 để bắt buộc qc_status=pass ở standard track.
 # GOVERNANCE_SKIP=1 → bỏ qua hoàn toàn.
 set -euo pipefail
 
@@ -108,10 +108,10 @@ check_one() {
   case "$phase" in
     ship|done)
       [[ "$dev" == "pass" ]] || { echo "   ✗ dev_selftest chưa pass"; fail=1; }
-      if [[ "${FAST_TRACK:-}" == "1" || "${HOTFIX:-}" == "1" || "$track" == "fast" || "$track" == "hotfix" ]]; then
-        [[ "$qc" == "pass" || "$qc" == "na" ]] || { echo "   ✗ qc_status phải pass hoặc na (fast/hotfix)"; fail=1; }
+      if [[ "${REQUIRE_QC:-}" == "1" && "${FAST_TRACK:-}" != "1" && "${HOTFIX:-}" != "1" && "$track" != "fast" && "$track" != "hotfix" ]]; then
+        [[ "$qc" == "pass" ]] || { echo "   ✗ qc_status chưa pass (REQUIRE_QC=1)"; fail=1; }
       else
-        [[ "$qc" == "pass" ]] || { echo "   ✗ qc_status chưa pass (standard track)"; fail=1; }
+        [[ "$qc" == "pass" || "$qc" == "na" ]] || { echo "   ✗ qc_status phải pass hoặc na (hiện tại: ${qc:-trống})"; fail=1; }
       fi
       [[ $fail -eq 0 ]] && echo "   ✓ ship-ready"
       ;;

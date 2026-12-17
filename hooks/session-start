@@ -3,8 +3,18 @@
 # Nguồn cấu hình duy nhất: project-context.yaml.
 set -euo pipefail
 
-ROOT="${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+AGY=0
+[[ "${1:-}" == "--antigravity" ]] && AGY=1
+
+ROOT="${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}}"
 PROJ="${CLAUDE_PROJECT_DIR:-$PWD}"   # project đang mở — config/principles đọc từ đây, fallback plugin root
+if [[ $AGY -eq 1 ]]; then
+  RAW="$(cat || true)"
+  if [[ -n "$RAW" ]] && command -v jq >/dev/null 2>&1; then
+    AGY_CWD=$(printf '%s' "$RAW" | jq -r '.cwd // .workspacePaths[0] // empty' 2>/dev/null || true)
+    [[ -n "$AGY_CWD" ]] && PROJ="$AGY_CWD"
+  fi
+fi
 CFG="$PROJ/project-context.yaml"; [[ -f "$CFG" ]] || CFG="$ROOT/project-context.yaml"
 
 CONFIG_FILE="project-context.yaml"
@@ -85,7 +95,15 @@ $BOOTSTRAP
 
 Chi tiết kit (đọc khi cần): $ROOT/AGENTS.md"
 
-if command -v jq >/dev/null 2>&1; then
+if [[ $AGY -eq 1 ]]; then
+  if command -v jq >/dev/null 2>&1; then
+    jq -n --arg ctx "$CONTEXT" \
+      '{injectSteps: [{systemMessage: {systemMessage: $ctx}}]}'
+  else
+    ESCAPED=$(printf '%s' "$CONTEXT" | tr -d '\r' | awk '{ gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); gsub(/\t/,"\\t"); printf "%s\\n", $0 }')
+    printf '{"injectSteps":[{"systemMessage":{"systemMessage":"%s"}}]}\n' "$ESCAPED"
+  fi
+elif command -v jq >/dev/null 2>&1; then
   jq -n --arg ctx "$CONTEXT" \
     '{hookSpecificOutput: {hookEventName: "SessionStart", additionalContext: $ctx}}'
 else

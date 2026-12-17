@@ -1,0 +1,35 @@
+---
+name: ci-quality-gates
+scope: global
+---
+
+# Purpose
+Lớp 2 (CI Pipeline & Quality Gates) là chốt chặn cứng tất định trên mọi PR/MR — không phụ thuộc trí nhớ dev hay AI Agent. Chạy trực tiếp trên CI runner (zero-server, 100% OSS).
+
+# Required (4 làn song song trên PR/MR)
+
+1. **Governance & Branch Flow:** `scripts/validate-branch-flow.sh` (chặn nhánh dính `test`, bảo vệ nhánh `main`/`master`).
+2. **Build, Automated Testing & Contract:**
+   - Static checks trên file đổi (`scripts/validate-static.sh`).
+   - Unit test + Integration test (không trỏ DB/service thật; dùng Testcontainers nếu cần).
+   - **New-Code Coverage ≥ 80%** (`diff-cover` trên diff PR/MR; exclude DTO/config/migration).
+   - **Contract Test** (microservices): `oasdiff breaking` (OpenAPI) hoặc `buf breaking` (Protobuf) chặn breaking change API.
+3. **SAST & Code Quality (Clean as You Code):**
+   - **Semgrep OSS** quét bảo mật tĩnh (OWASP Top 10) + custom architecture rules trên code mới.
+   - **Duplication ≤ 3%** (`jscpd --threshold 3`) — chỉ chặn code mới, không bắt sửa nợ cũ ngay.
+4. **SCA, Container, Secret & License (Trivy):**
+   - Quét lỗ hổng CVE (`CRITICAL`, `HIGH` có bản vá) trong dependencies (`npm`, `maven`, `go.mod`, `composer`...) và Docker image.
+   - **0 Secret** lọt vào repo.
+   - **License compliance:** chặn cứng copyleft xung đột thương mại (`GPL`, `AGPL`, `SSPL`).
+
+# Artifacts & Agent Closed-Loop
+- Lưu kết quả (`junit.xml`, `coverage`, `semgrep.sarif`, `trivy-report.json`, `jscpd-report.json`) làm CI Artifacts (≥ 30 ngày) để có lịch sử báo cáo không cần dựng server ngoài.
+- Khi CI fail: AI Agent đọc log/artifact từ CI để sửa đúng nguyên nhân gốc, rồi push lại để CI xác nhận.
+
+# Forbidden
+- Thêm `// NOSONAR`, `# nosemgrep`, `trivy:ignore`, hạ ngưỡng coverage/duplication, hoặc đặt `allow_failure: true` / `continue-on-error: true` để lách gate. Ngoại lệ bắt buộc có comment lý do + ngày hết hạn và được Lead duyệt.
+- Bỏ qua contract test khi sửa public API / event schema giữa các service.
+
+# Templates
+- GitHub Actions: `templates/ci/github-quality.yml`
+- GitLab CI: `templates/ci/gitlab-quality.yml`

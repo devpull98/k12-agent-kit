@@ -1,0 +1,164 @@
+# GitHub Actions — Lớp 2: CI Pipeline & Quality Gates (Zero-server, 100% OSS).
+# Copy vào .github/workflows/quality-gates.yml của project rồi sửa các chỗ đánh dấu `# SỬA:`.
+# Đặt các job bắt buộc làm Required status checks trong Branch Protection (Settings → Branches).
+name: Quality Gates (Layer 2)
+
+on:
+  pull_request:
+    branches: [main, master, "release/**"]
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  # ── Làn 1: Kit Governance & Branch Flow ─────────────────────────────────────
+  kit-governance:
+    name: "1. Branch Flow & Governance"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate branch flow
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: bash scripts/validate-branch-flow.sh
+
+  # ── Làn 2: Build, Test, New-Code Coverage (≥80%) & API Contract ─────────────
+  build-and-test:
+    name: "2. Build, Test, Coverage & Contract"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # SỬA: chọn runtime đúng stack (Node / Java / Go / PHP)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci # SỬA: lệnh cài dependency của project
+
+      - name: Static checks on changed files
+        run: bash scripts/validate-static.sh "origin/${{ github.base_ref }}"
+
+      - name: Unit & Integration tests with coverage
+        # SỬA: xuất coverage dạng lcov.info hoặc coverage.xml (cobertura/jacoco)
+        run: npm test -- --coverage
+
+      - name: Enforce New-Code Coverage ≥ 80% (diff-cover)
+        run: |
+          if [ -f coverage/cobertura-coverage.xml ] || [ -f coverage/lcov.info ]; then
+            pip install -q diff-cover
+            COV_FILE=$([ -f coverage/cobertura-coverage.xml ] && echo coverage/cobertura-coverage.xml || echo coverage/lcov.info)
+            diff-cover "$COV_FILE" \
+              --compare-branch="origin/${{ github.base_ref }}" \
+              --fail-under=80 \
+              --html-report coverage/diff-cover.html
+          else
+            echo "⚠ Chưa thấy file coverage (cobertura-coverage.xml / lcov.info) — cấu hình test runner xuất coverage để bật gate 80%."
+          fi
+
+      # SỬA: bỏ comment nếu repo có OpenAPI spec (microservices contract test)
+      # - name: OpenAPI breaking-change check (oasdiff)
+      #   run: |
+      #     git show "origin/${{ github.base_ref }}:docs/openapi.yaml" > /tmp/base-openapi.yaml 2>/dev/null || exit 0
+      #     docker run --rm -v "$PWD:/work" -v /tmp:/tmp tufin/oasdiff breaking /tmp/base-openapi.yaml /work/docs/openapi.yaml --fail-on ERR
+
+      - name: Upload coverage artifacts (history)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-coverage-report
+          path: coverage/
+          retention-days: 30
+          if-no-files-found: ignore
+
+  # ── Làn 3: SAST (Semgrep OSS) & Code Duplication (≤3%) ──────────────────────
+  sast-and-duplication:
+    name: "3. SAST (Semgrep) & Duplication"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Semgrep OSS SAST scan (Clean as You Code — baseline on target branch)
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: p/default p/owasp-top-ten # SỬA: thêm path custom rules nếu có (vd: .semgrep/)
+          generateSarif: "1"
+        env:
+          SEMGREP_BASELINE_REF: origin/${{ github.base_ref }}
+
+      - name: Code duplication check (jscpd ≤ 3%)
+        run: |
+          npx --yes jscpd@4 \
+            --threshold 3 \
+            --gitignore \
+            --ignore "**/node_modules/**,**/dist/**,**/build/**,**/coverage/**,**/*.test.*,**/*.spec.*" \
+            --reporters console,json \
+            --output reports/jscpd .
+
+      - name: Upload SAST & duplication artifacts (history)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sast-duplication-report
+          path: |
+            semgrep.sarif
+            reports/jscpd/
+          retention-days: 30
+          if-no-files-found: ignore
+
+  # ── Làn 4: SCA (CVE), Secret, License & Container Scanning (Trivy) ──────────
+  sca-secret-license:
+    name: "4. SCA, Secret, License & Container (Trivy)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Trivy FS scan — CVE (CRITICAL/HIGH), Secrets & Forbidden Licenses (GPL/AGPL/SSPL)
+        run: |
+          docker run --rm -v "$PWD:/work" aquasec/trivy:latest fs \
+            --scanners vuln,secret,license \
+            --license-full \
+            --severity CRITICAL,HIGH \
+            --ignore-unfixed \
+            --exit-code 1 \
+            --format sarif \
+            --output /work/trivy-fs.sarif \
+            /work
+
+      # SỬA: tự động quét Docker image nếu repo có Dockerfile
+      - name: Trivy Container Image scan (if Dockerfile exists)
+        if: hashFiles('Dockerfile') != ''
+        run: |
+          docker build -t app-ci-scan:pr .
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/work" aquasec/trivy:latest image \
+            --severity CRITICAL,HIGH \
+            --ignore-unfixed \
+            --exit-code 1 \
+            --format json \
+            --output /work/trivy-image.json \
+            app-ci-scan:pr
+
+      - name: Upload Trivy reports (history)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-security-report
+          path: |
+            trivy-fs.sarif
+            trivy-image.json
+          retention-days: 30
+          if-no-files-found: ignore

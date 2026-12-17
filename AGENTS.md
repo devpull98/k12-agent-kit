@@ -26,7 +26,7 @@ product-discovery → brainstorming → Product Brief → clarify → BDD → te
 |------------|-------|----------|
 | Product Brief | spec-driven-development | `docs/specs/modules/<module>/<spec>.md` |
 | Behavior | bdd-specification | `docs/specs/bdd/{UC-ID}.feature` |
-| Technical | tech-docs | `docs/specs/tech-design/{UC-ID}-tech-design.md` |
+| System Design | tech-docs | `docs/specs/tech-design/{UC-ID}-tech-design.md` |
 
 ## Doc scoping — Work Package (bắt buộc)
 
@@ -112,7 +112,7 @@ Sau khi skill hoàn thành, agent **chỉ patch state trong frontmatter `_contex
 ## Quality signals
 
 - Coverage BDD ↔ test: đặt SC-ID trong **tên test** (ví dụ `UC-LMS-001-SC1: ...`) — suy ra bằng grep, không khai báo ở file riêng.
-- `dev_selftest` (dev) vs `qc_status` (tester) — lưu trong **`_context.md`**, cả hai pass trước merge. Ship gate: `scripts/validate-context-state.sh`.
+- `dev_selftest` (dev, bắt buộc `pass`) vs `qc_status` (tester, `pass` hoặc `na`; bật `REQUIRE_QC=1` để bắt buộc `pass`) — lưu trong **`_context.md`**. Ship gate: `scripts/validate-context-state.sh`.
 
 ## Nguyên tắc bất biến
 

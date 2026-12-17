@@ -8,23 +8,49 @@
 # gate cứng cuối cùng.
 set -euo pipefail
 
-ROOT="${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+AGY=0
+[[ "${1:-}" == "--antigravity" ]] && AGY=1
+
+ROOT="${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}}"
 PROJ="${CLAUDE_PROJECT_DIR:-$PWD}"   # project đang mở (docs/work, git) — khác plugin root
 ROUTER="$ROOT/router.yaml"
 
-# ── Lấy prompt từ stdin (JSON của UserPromptSubmit) ──────────────────────────
-RAW="$(cat)"
-if command -v jq >/dev/null 2>&1; then
-  PROMPT=$(printf '%s' "$RAW" | jq -r '.prompt // empty' 2>/dev/null || true)
+# ── Lấy prompt từ stdin (JSON của UserPromptSubmit / PreInvocation) ──────────
+RAW="$(cat || true)"
+if [[ $AGY -eq 1 ]]; then
+  # Antigravity PreInvocation chạy trước mọi model call → chỉ kích hoạt ở đầu lượt (invocationNum == 0).
+  if command -v jq >/dev/null 2>&1; then
+    INV_NUM=$(printf '%s' "$RAW" | jq -r '.invocationNum // 0' 2>/dev/null || echo "0")
+    [[ "$INV_NUM" != "0" ]] && { printf '{}\n'; exit 0; }
+    PROMPT=$(printf '%s' "$RAW" | jq -r '.lastUserInput // empty' 2>/dev/null || true)
+    AGY_CWD=$(printf '%s' "$RAW" | jq -r '.cwd // .workspacePaths[0] // empty' 2>/dev/null || true)
+    [[ -n "$AGY_CWD" ]] && PROJ="$AGY_CWD"
+  else
+    INV_NUM=$(printf '%s' "$RAW" | sed -n 's/.*"invocationNum"[[:space:]]*:[[:space:]]*\([0-9]*\).*/\1/p' | head -1)
+    [[ -n "$INV_NUM" && "$INV_NUM" != "0" ]] && { printf '{}\n'; exit 0; }
+    PROMPT=$(printf '%s' "$RAW" | sed -n 's/.*"lastUserInput"[[:space:]]*:[[:space:]]*"\(.*\)".*/\1/p' | head -1)
+  fi
+  [[ -z "$PROMPT" ]] && { printf '{}\n'; exit 0; }
 else
-  PROMPT=$(printf '%s' "$RAW" | sed -n 's/.*"prompt"[[:space:]]*:[[:space:]]*"\(.*\)".*/\1/p' | head -1)
+  if command -v jq >/dev/null 2>&1; then
+    PROMPT=$(printf '%s' "$RAW" | jq -r '.prompt // empty' 2>/dev/null || true)
+  else
+    PROMPT=$(printf '%s' "$RAW" | sed -n 's/.*"prompt"[[:space:]]*:[[:space:]]*"\(.*\)".*/\1/p' | head -1)
+  fi
+  [[ -z "$PROMPT" ]] && exit 0
 fi
-[[ -z "$PROMPT" ]] && exit 0
 PROMPT_LC=$(printf '%s' "$PROMPT" | tr '[:upper:]' '[:lower:]')
 
-emit() {  # emit additionalContext JSON rồi thoát
+emit() {  # emit context JSON rồi thoát
   local ctx="$1"
-  if command -v jq >/dev/null 2>&1; then
+  if [[ $AGY -eq 1 ]]; then
+    if command -v jq >/dev/null 2>&1; then
+      jq -n --arg c "$ctx" '{injectSteps:[{systemMessage:{systemMessage:$c}}]}'
+    else
+      local esc; esc=$(printf '%s' "$ctx" | tr -d '\r' | awk '{ gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); gsub(/\t/,"\\t"); printf "%s\\n", $0 }')
+      printf '{"injectSteps":[{"systemMessage":{"systemMessage":"%s"}}]}\n' "$esc"
+    fi
+  elif command -v jq >/dev/null 2>&1; then
     jq -n --arg c "$ctx" '{hookSpecificOutput:{hookEventName:"UserPromptSubmit",additionalContext:$c}}'
   else
     # JSON-escape thủ công, giữ xuống dòng (\n) — xem hooks/session-start.
@@ -83,7 +109,10 @@ done
 "
 
 # ── Không có gì để nói thì im lặng ───────────────────────────────────────────
-[[ -z "$MATCHES" && -z "$WP" ]] && exit 0
+if [[ -z "$MATCHES" && -z "$WP" ]]; then
+  [[ $AGY -eq 1 ]] && printf '{}\n'
+  exit 0
+fi
 
 OUT="[kit] Router hint (tham khảo — vẫn kiểm bằng not_for_skills):"
 if [[ -n "$MATCHES" ]]; then

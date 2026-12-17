@@ -34,13 +34,13 @@ Trả lời chính xác "bước tiếp theo là gì" mà không cần agent t�
 | writing-plans | standard | spec-analyze |
 | writing-plans | fast | executing-plans (inline) |
 | spec-analyze (0 CRITICAL) | standard | executing-plans |
-| spec-analyze (có CRITICAL) | standard | writing-plans / bdd-specification / clarify-spec |
+| spec-analyze (có CRITICAL) | standard | tech-docs / writing-plans / bdd-specification / clarify-spec |
 | executing-plans (mỗi task) | any | tdd → review 2 tầng → progress-logging |
 | executing-plans (xong hết) | standard | code-review |
 | executing-plans (xong hết) | fast | shipping |
 | tdd (1 task done, không qua executing-plans) | any | progress-logging → tdd (task tiếp) |
 | writing-skills | any | code-review |
-| code-review (APPROVE) | standard | qc-automation |
+| code-review (APPROVE) | standard | shipping (hoặc qc-automation nếu có làn QC riêng) |
 | code-review (APPROVE) | fast | shipping |
 | qc-automation (pass) | any | shipping |
 | security-review | any | code-review |
@@ -49,7 +49,7 @@ Trả lời chính xác "bước tiếp theo là gì" mà không cần agent t�
 | debugging | any | tdd |
 | root-cause-tracing | any | tdd |
 | bug-flow | hotfix | debugging → tdd |
-| bug-flow | standard | debugging → tdd → code-review |
+| bug-flow | standard / bug (QC) | Impact Analysis & chốt → update docs (Docs-first) → debugging → tdd → code-review → QC verify |
 | progress-logging | any | tdd (task tiếp theo trong plan) |
 | poteto-mode | any | — (PR chờ người review) |
 | shipping | any | — (done) |
@@ -79,7 +79,7 @@ Trả lời chính xác "bước tiếp theo là gì" mà không cần agent t�
    - Nếu next = `executing-plans`/`tdd` → BDD spec và writing-plans đã tồn tại chưa? spec-analyze đã 0 CRITICAL chưa (standard)?
    - Mọi bước "đã xong" → có bằng chứng theo `verification-before-completion` chưa?
    - Nếu next = `shipping` → governance-check pass chưa?
-   - Nếu next = `shipping` → `dev_selftest` và `qc_status` đã pass chưa?
+   - Nếu next = `shipping` → `dev_selftest: pass` và `qc_status` là `pass` hoặc `na` (`REQUIRE_QC=1` để bắt buộc `pass`)?
 5. **Đề xuất cụ thể** — không chỉ nói tên skill, mà nói rõ:
    - Skill nào cần chạy
    - Artifact cần đọc trước
@@ -124,8 +124,8 @@ Join point: cả 2 pass → code-review
 **Ví dụ fan-in trước `shipping`:**
 ```
 Chỉ ship khi tất cả đều pass:
-- [ ] code-review: APPROVE
-- [ ] qc-automation: qc_status = pass
+- [ ] code-review: APPROVE (`dev_selftest = pass`)
+- [ ] qc-automation: `qc_status = pass` hoặc `na` (tùy team)
 ```
 
 # Ghi chú

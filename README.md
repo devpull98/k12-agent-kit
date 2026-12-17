@@ -218,7 +218,7 @@ bash scripts/governance-check.sh
 Lệnh này sẽ kích hoạt tuần tự:
 *   `validate-stack.sh`: Đảm bảo toàn bộ quy tắc thiết kế stack đã được chuẩn bị đầy đủ.
 *   `validate-sdd-gate.sh`: Đảm bảo mọi thay đổi code đều có tài liệu Spec/BDD đi kèm (chống trôi spec).
-*   `validate-context-state.sh`: Ship gate — `dev_selftest` / `qc_status` trong `_context.md` phải pass, kèm hygiene của `plan.md` / `note.md`.
+*   `validate-context-state.sh`: Ship gate — `dev_selftest` phải `pass`, `qc_status` là `pass` hoặc `na` (`REQUIRE_QC=1` để bắt buộc `pass`), kèm hygiene của `plan.md` / `note.md`.
 
 ---
 

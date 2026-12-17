@@ -1,33 +1,129 @@
-# GitLab CI: gate của kit trên merge request. Copy thành .gitlab/kit-quality.yml trong project rồi:
+# GitLab CI — Lớp 2: CI Pipeline & Quality Gates (Zero-server, 100% OSS).
+# Copy thành .gitlab/kit-quality.yml trong project rồi:
 #   1. .gitlab-ci.yml:  include: [{ local: .gitlab/kit-quality.yml }]   (đã có include → thêm 1 dòng vào list)
 #   2. Thêm `quality` vào ĐẦU list `stages:`.
-#   3. Sửa các chỗ ghi SỬA bên dưới. Copy scripts/ của kit vào repo.
+#   3. Sửa các chỗ ghi `# SỬA:` bên dưới. Copy scripts/ của kit vào repo.
 #   4. Settings → Merge requests → bật "Pipelines must succeed".
 # ⚠ Trước khi merge: file này bật pipeline cho MR. Job cũ dùng `rules:` (nhất là `changes:`) mà không có điều kiện
 #   $CI_COMMIT_BRANCH có thể chạy theo MR và BUILD/DEPLOY NHẦM. Kiểm từng job bằng CI Lint. Job dùng `only: [tên-nhánh]` an toàn.
-# Push lên nhánh không chạy gate này.
 
 .kit-mr:
   stage: quality
-  # tags: [build-shell]     # SỬA: tag runner của project
+  # tags: [docker]          # SỬA: tag runner của project (cần Docker runner cho Semgrep/Trivy)
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   variables:
-    GIT_DEPTH: "0"          # script cần lịch sử đầy đủ
+    GIT_DEPTH: "0"          # cần lịch sử đầy đủ cho branch-flow, diff-cover, semgrep baseline
     GITHUB_HEAD_REF: $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME   # tên biến validate-branch-flow.sh đọc
     GITHUB_BASE_REF: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
   before_script:
     - git fetch -q origin "+refs/heads/*:refs/remotes/origin/*"
 
+# ── Làn 1: Kit Governance & Branch Flow ───────────────────────────────────────
 kit-branch-flow:
   extends: .kit-mr
   script:
     - bash scripts/validate-branch-flow.sh
 
+# ── Làn 2: Build, Test, New-Code Coverage (≥80%) & API Contract ───────────────
 kit-static-and-test:
   extends: .kit-mr
-  # image: node:22          # SỬA: bỏ dòng này nếu dùng shell runner
+  # image: node:22          # SỬA: chọn image đúng stack (node:22 / maven:3.9 / golang:1.23 / php:8.3)
   script:
     - npm ci                # SỬA: lệnh cài dependency
     - bash scripts/validate-static.sh "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
-    - npm test              # SỬA: lệnh test — KHÔNG trỏ vào DB/dịch vụ thật
+    - npm test -- --coverage # SỬA: lệnh test xuất coverage (cobertura-coverage.xml hoặc lcov.info), KHÔNG trỏ DB thật
+    - |
+      if [ -f coverage/cobertura-coverage.xml ] || [ -f coverage/lcov.info ]; then
+        if command -v diff-cover >/dev/null 2>&1; then
+          COV_FILE=$([ -f coverage/cobertura-coverage.xml ] && echo coverage/cobertura-coverage.xml || echo coverage/lcov.info)
+          diff-cover "$COV_FILE" \
+            --compare-branch="origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" \
+            --fail-under=80 \
+            --html-report coverage/diff-cover.html
+        else
+          echo "⚠ Chưa cài diff-cover trong image — cài 'pip install diff-cover' để bật gate New-Code Coverage ≥ 80%."
+        fi
+      fi
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - coverage/
+
+# ── Làn 3: SAST (Semgrep OSS) & Code Duplication (≤3%) ────────────────────────
+kit-sast-semgrep:
+  extends: .kit-mr
+  image: semgrep/semgrep:latest
+  script:
+    - semgrep scan
+        --config p/default
+        --config p/owasp-top-ten
+        --baseline-commit "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+        --error
+        --sarif --output semgrep.sarif .
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - semgrep.sarif
+
+kit-duplication-jscpd:
+  extends: .kit-mr
+  image: node:22-alpine
+  before_script: []
+  script:
+    - npx --yes jscpd@4
+        --threshold 3
+        --gitignore
+        --ignore "**/node_modules/**,**/dist/**,**/build/**,**/coverage/**,**/*.test.*,**/*.spec.*"
+        --reporters console,json
+        --output reports/jscpd .
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - reports/jscpd/
+
+# ── Làn 4: SCA (CVE), Secret, License & Container Scanning (Trivy) ────────────
+kit-sca-secret-license:
+  extends: .kit-mr
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  before_script: []
+  script:
+    # Quét CVE (CRITICAL/HIGH có fix), Secret và License cấm (GPL/AGPL/SSPL)
+    - trivy fs
+        --scanners vuln,secret,license
+        --license-full
+        --severity CRITICAL,HIGH
+        --ignore-unfixed
+        --exit-code 1
+        --format json
+        --output trivy-fs.json .
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - trivy-fs.json
+
+# SỬA: bỏ comment nếu repo build Docker image cần quét Container CVE trên MR
+# kit-container-scan:
+#   extends: .kit-mr
+#   image: docker:27
+#   services: [docker:27-dind]
+#   before_script: []
+#   rules:
+#     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+#       exists: [Dockerfile]
+#   script:
+#     - docker build -t app-ci-scan:mr .
+#     - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/work" aquasec/trivy:latest image
+#         --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1
+#         --format json --output /work/trivy-image.json app-ci-scan:mr
+#   artifacts:
+#     when: always
+#     expire_in: 30 days
+#     paths:
+#       - trivy-image.json
