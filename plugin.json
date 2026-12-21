@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "uniclass-workflow",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Rule/Skill/Workflow framework với router intent-to-skill, scoped theo tech stack.",
   "author": {
     "name": "devpull98"

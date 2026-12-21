@@ -2,6 +2,8 @@
 
 Tài liệu này hướng dẫn cách cài đặt bộ công cụ `uniclass-workflow` (thuộc repo `k12-agent-kit`) vào môi trường làm việc của bạn (**Claude Code**, **Antigravity**, **Gemini CLI**, Cursor, Windsurf...).
 
+**Release hiện tại: `0.8.0`** — cửa vào khuyến nghị là `uniclass-mode`.
+
 ---
 
 ## 1. Tiền đề (Prerequisites)
@@ -116,6 +118,8 @@ codex plugin marketplace list
 Nếu plugin chưa xuất hiện sau khi cập nhật file, refresh/restart Codex rồi mở conversation mới. Không cần cài lại plugin global cho cách dùng theo repo này.
 
 Sau khi cài, dùng `uniclass-mode` làm cửa vào chính để agent tự chọn playbook. Prompt cũ `poteto-mode` vẫn được router nhận diện như alias tương thích.
+
+Pre-commit của kit chặn comment mang tính prompt/AI-slop trong source. Comment giải thích business rule hoặc constraint kỹ thuật vẫn được phép.
 
 ---
 

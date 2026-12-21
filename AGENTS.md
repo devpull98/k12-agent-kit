@@ -58,7 +58,12 @@ bash scripts/validate-static.sh           # lint/type theo static_checks, trên 
 bash scripts/validate-stack.sh            # stack rules exist
 bash scripts/validate-skill-graph.sh      # router/on_success trỏ tới skill tồn tại (bắt dangling ref)
 bash scripts/validate-context-state.sh    # ship gate: state block đủ pass mới ship-ready
+bash scripts/validate-no-agent-instruction-comments.sh # chặn comment mang tính prompt/AI-slop
 ```
+
+## Source comment firewall
+
+Comment hợp lệ được phép khi giải thích business rule, constraint, compatibility, security, performance hoặc workaround không thể hiện rõ bằng code. Agent không được thêm prompt/hướng dẫn cho agent khác, TODO/FIXME/HACK, generated-by marker, commented-out code hoặc comment lặp lại identifier. Pre-commit hook sẽ block các dấu hiệu máy nhận biết được; reviewer quyết định comment hợp lệ có thực sự cần thiết hay không.
 
 Chi tiết escape hatch (fast/hotfix): `rules/_global/governance.mdc`
 

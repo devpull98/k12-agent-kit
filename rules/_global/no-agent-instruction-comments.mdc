@@ -1,0 +1,13 @@
+# No-agent-instruction-comments policy
+
+Comments are allowed when they explain a non-obvious business rule, external constraint, compatibility reason, security decision, performance trade-off, or workaround that cannot be expressed clearly in code.
+
+Comments must not become hidden instructions for another agent. Do not add:
+
+- prompts or instructions addressed to an agent or future developer;
+- `TODO`, `FIXME`, `HACK`, or unowned placeholders;
+- generated-by markers or claims that an AI wrote the code;
+- commented-out code;
+- comments that merely restate the next line.
+
+When a constraint is important, prefer a good name, type, test, configuration, rule, or work item. The pre-commit `validate-no-agent-instruction-comments.sh` gate catches common machine-detectable cases. Reviewers still decide whether an allowed comment earns its place.

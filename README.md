@@ -7,6 +7,12 @@ Framework tách biệt tri thức làm 3 trục độc lập để tối ưu hó
 *   **Skill (HOW)** — Quy trình thực thi hành động (Checklist, các bước làm TDD, Debugging...).
 *   **Workflow (WHEN/NEXT)** — Luồng điều phối các bước đi và xử lý lỗi.
 
+**Current release: 0.8.0**
+
+Bản 0.8 đưa kit vào sử dụng thực tế trên Codex với `uniclass-mode` làm cửa vào chính, flow PO–Dev–QC có design freeze, skill contract thống nhất và comment firewall chống prompt ẩn trong source.
+
+Người mới nên bắt đầu từ [INSTALL.md](INSTALL.md), sau đó dùng [GUIDE.md](GUIDE.md) và lệnh `uniclass-mode`.
+
 ---
 
 ## 1. Triết Lý Phân Chia Trách Nhiệm (Core & Extension)
@@ -219,6 +225,7 @@ Lệnh này sẽ kích hoạt tuần tự:
 *   `validate-stack.sh`: Đảm bảo toàn bộ quy tắc thiết kế stack đã được chuẩn bị đầy đủ.
 *   `validate-sdd-gate.sh`: Đảm bảo mọi thay đổi code đều có tài liệu Spec/BDD đi kèm (chống trôi spec).
 *   `validate-context-state.sh`: Ship gate — `dev_selftest` phải `pass`, `qc_status` là `pass` hoặc `na` (`REQUIRE_QC=1` để bắt buộc `pass`), kèm hygiene của `plan.md` / `note.md`.
+*   `validate-no-agent-instruction-comments.sh`: Chặn comment mới có dấu hiệu prompt, AI-slop hoặc chỉ dẫn ngầm cho agent khác.
 
 ---
 
