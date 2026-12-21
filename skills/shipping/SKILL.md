@@ -44,3 +44,12 @@ requires_rules:
 - Deploy theo giai đoạn có giám sát, hoặc rollback đã thực hiện nếu vượt ngưỡng
 - `CHANGELOG.md` đã có entry cho lần ship này
 - Work package đã compact (Working notes sạch) trước ship-ready
+# Failure recovery
+
+- Thiếu rollback/observability: chưa ship; bổ sung plan hoặc giảm rollout.
+- Rollout có error signal: pause/rollback theo plan và tạo incident/bug item.
+
+# Pressure scenarios
+
+- **“Deploy thẳng production”:** cần preflight, rollout và rollback evidence.
+- **“Không cần feature flag vì nhỏ”:** quyết định phải dựa blast radius, không dựa số dòng code.

@@ -34,3 +34,12 @@ Tạo **feature Product Brief** (lớp spec 1/3): định nghĩa cái gì đư�
 - File spec đã commit, được user duyệt
 - Danh sách giả định đã chốt + success criteria cụ thể, đo được
 - Boundaries rõ ràng (Always/Ask first/Never) cho phần còn lại của task
+# Failure recovery
+
+- Brief còn mơ hồ: chuyển `clarify-spec`; ý tưởng chưa đủ: quay `brainstorming`.
+- Scope đổi: cập nhật stable truth trước, không sửa BDD/code theo chat rời rạc.
+
+# Pressure scenarios
+
+- **“Feature nhỏ khỏi viết spec”:** chỉ skip theo rule fast-track; ghi non-goals và acceptance criteria tối thiểu.
+- **“Viết cả tương lai”:** giữ scope hiện tại, ghi ý tưởng ngoài scope riêng.

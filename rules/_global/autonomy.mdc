@@ -4,7 +4,7 @@ scope: global
 ---
 
 # Purpose
-Quy định khi nào agent tự quyết, khi nào phải dừng. Mức hiện hành do hook `session-start` in ra; user gọi `/poteto-mode` hoặc nói "cứ làm đi / đừng hỏi" → `auto` cho phiên đó; nói "hỏi trước đã" → `guided`.
+Quy định khi nào agent tự quyết, khi nào phải dừng. Mức hiện hành do hook `session-start` in ra; user gọi `/uniclass-mode` (alias cũ `/poteto-mode`) hoặc nói "cứ làm đi / đừng hỏi" → `auto` cho phiên đó; nói "hỏi trước đã" → `guided`.
 
 Ưu tiên: user nói trong phiên > biến môi trường `KIT_AUTONOMY` > `autonomy:` trong `project-context.yaml` > `guided`.
 

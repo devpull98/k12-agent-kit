@@ -27,3 +27,12 @@ Phát hiện lỗ hổng bảo mật có hệ thống trước khi code đi vào
 # Output
 - Danh sách finding theo severity, có file:line cụ thể
 - Quyết định: pass / cần sửa trước merge
+# Failure recovery
+
+- Phát hiện secret/vulnerability: block merge, cô lập secret và chuyển owner xử lý; không in secret vào report.
+- Thiếu threat context: ghi `NEEDS_CONTEXT`, không approve mặc định an toàn.
+
+# Pressure scenarios
+
+- **“Chỉ là endpoint nội bộ”:** vẫn kiểm auth, input và exposure; internal không đồng nghĩa trusted.
+- **“Fix security sau release”:** nếu severity có thể gây exploit, block hoặc yêu cầu mitigation rõ ràng.

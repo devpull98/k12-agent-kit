@@ -12,6 +12,20 @@ routes:
     not_for_skills: [brainstorming, debugging]
     confidence: strict
 
+  - intent: "điều phối flow PO từ PRD đến bàn giao Dev/QC"
+    keywords: [po flow, product flow, prd review, review prd, refine prd, requirements handoff, bàn giao yêu cầu, nguồn chân lý]
+    skill: po-delivery-flow
+    not_for_skills: [spec-driven-development, bdd-specification, tech-docs]
+    notes: "Điều phối artifact và ownership; không thay skill chuyên môn viết PRD/BDD/Tech Design."
+    confidence: strict
+
+  - intent: "đóng băng artifact trước khi QC bắt đầu"
+    keywords: [design freeze, freeze tech doc, qc ready, freeze document, đóng băng tài liệu, chốt tech doc, sẵn sàng qc]
+    skill: design-freeze
+    not_for_skills: [qc-automation, tech-docs]
+    notes: "Bắt buộc có approver PO + Tech/Dev + QC và freeze.md trước phase qc."
+    confidence: strict
+
   - intent: "định nghĩa nguyên tắc vận hành dự án"
     keywords: [principles, governance, must, must not, engineering principles, policy]
     skill: spec-driven-development
@@ -213,9 +227,10 @@ routes:
     skill: onboarding
     confidence: strict
 
-  - intent: "chạy tự động trọn việc tới PR, không hỏi giữa chừng"
-    keywords: [poteto, poteto-mode, autopilot, cứ làm đi, đừng hỏi, tự làm hết]
-    skill: poteto-mode
+  - intent: "điều phối trọn task qua playbook của Uniclass Workflow"
+    keywords: [uniclass-mode, kit-mode, autopilot, tự điều phối, poteto, poteto-mode, cứ làm đi, đừng hỏi, tự làm hết]
+    skill: uniclass-mode
+    notes: "Tên cũ poteto-mode vẫn được nhận diện như alias; skill chính là uniclass-mode."
     confidence: strict
 
 fallback:

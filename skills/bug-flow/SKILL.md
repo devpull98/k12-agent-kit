@@ -63,3 +63,12 @@ Chấm dứt tình trạng "nhận bug → sửa code chay → lệch tài liệ
 
 # Output
 - Bug report đầy đủ: phân loại + Impact Analysis + xác nhận chốt (Alignment Gate) + danh sách tài liệu đã đồng bộ + bằng chứng Prove-It test & QC verify.
+# Failure recovery
+
+- Classification chưa đủ: quay `root-cause-tracing`; alignment/docs chưa xong: không sửa logic.
+- Bug là env/data/test bug: ghi evidence và chuyển đúng owner, không ép sửa application code.
+
+# Pressure scenarios
+
+- **“QC cần fix ngay”:** dùng hotfix track nhưng vẫn ghi impact, repro và verification.
+- **“Đổi luôn vài chỗ liên quan”:** tách scope thành work item khác nếu không cần cho root cause.

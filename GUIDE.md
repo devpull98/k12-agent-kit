@@ -26,6 +26,21 @@ Hệ thống hỗ trợ 3 tuyến phát triển (Delivery Tracks) chính:
 - **Luồng đi:** `brainstorming` $\rightarrow$ `spec-driven-development` $\rightarrow$ `clarify-spec` $\rightarrow$ `bdd-specification` $\rightarrow$ `tech-docs` $\rightarrow$ `writing-plans` $\rightarrow$ `spec-analyze` $\rightarrow$ `executing-plans` (mỗi task: `tdd` + review 2 tầng) $\rightarrow$ `code-review` $\rightarrow$ `shipping`.
 - **Đặc trưng:** Bắt buộc phải viết tài liệu đặc tả nghiệp vụ (Spec/BDD) trước khi code. Lỗi sẽ bị chặn cứng bởi SDD Gate nếu cố tình code trước.
 
+#### Flow phối hợp PO – Dev – QC
+
+Với feature có nhiều bên tham gia, dùng thêm `po-delivery-flow` để thống nhất ownership và nguồn chân lý:
+
+```text
+PRD/Product Brief (PO)
+  → PRD review/refine (PO + Dev)
+  → BDD + Scenario/Test ID (PO + Dev + QC)
+  → Tech Design: Contract + Data Model (Tech/Dev)
+  → design-freeze (PO + Tech/Dev + QC)
+  → QC test plan/automation
+```
+
+`design-freeze` tạo `freeze.md` trong work package và đặt `design_freeze: true` trong `_context.md`. Các phase `qc`, `ship`, `done` không hợp lệ nếu thiếu freeze artifact. Nếu thay đổi sau freeze ảnh hưởng behavior, contract, data model hoặc test scope, phải revoke freeze và chạy lại flow.
+
 ### B. Fast Track (Dành cho thay đổi nhỏ, rủi ro thấp < 30 phút)
 - **Luồng đi:** Bỏ qua spec pipeline, đi thẳng từ `writing-plans` $\rightarrow$ `executing-plans` (inline) / `tdd` $\rightarrow$ `code-review`.
 - **Cách kích hoạt:** Thêm tag `[fast-track]` vào câu lệnh gửi cho agent hoặc trong commit message.
@@ -77,6 +92,19 @@ Nếu dự án của bạn sử dụng ngôn ngữ hoặc framework chưa có s�
 ---
 
 ## 5. Bản đồ các Skill hiện có
+
+### Cửa vào nhanh: `uniclass-mode`
+
+Với người mới, không cần tự chọn từng skill. Dùng `uniclass-mode` để kit tự chọn playbook phù hợp:
+
+```text
+/uniclass-mode thêm tính năng X
+/uniclass-mode sửa bug Y
+/uniclass-mode hotfix lỗi production Z
+/uniclass-mode làm một mình feature A
+```
+
+Các playbook gồm `feature`, `fast-track`, `bugfix`, `hotfix`, `solo-dev`, `refactor`, `performance` và `qc`. `poteto-mode` vẫn được nhận diện như alias cũ, nhưng tên chính thức là `uniclass-mode`.
 
 Dưới đây là danh sách các kỹ năng (skills) được định nghĩa sẵn mà AI agent sẽ tự động kích hoạt thông qua router (`router.yaml`):
 

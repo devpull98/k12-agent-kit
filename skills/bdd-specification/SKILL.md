@@ -43,3 +43,12 @@ Tạo BDD specification làm nguồn sự thật chung giữa dev và tester —
 - `Then` phải đủ cụ thể để viết assertion: "hệ thống trả về 401" tốt hơn "hệ thống báo lỗi".
 - Mỗi scenario chỉ test 1 behavior — không nhét nhiều hành động vào 1 `When`.
 - Sau khi chốt BDD spec → chuyển sang `tech-docs` (dev) hoặc `qc-automation` (tester).
+# Failure recovery
+
+- Requirement chưa đủ: quay `clarify-spec`/`spec-driven-development`; không bịa scenario.
+- Scenario mâu thuẫn: ghi conflict vào spec và dừng handoff.
+
+# Pressure scenarios
+
+- **“Viết nhanh vài Given/When/Then”:** vẫn map từng AC và nêu expected result cụ thể.
+- **“Dev tự hiểu rồi”:** BDD vẫn là contract dùng chung cho dev/QC.

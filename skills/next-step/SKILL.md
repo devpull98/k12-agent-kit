@@ -22,6 +22,7 @@ Trả lời chính xác "bước tiếp theo là gì" mà không cần agent t�
 | Skill vừa xong | Track | Next skill |
 |----------------|-------|-----------|
 | product-discovery | any | brainstorming |
+| po-delivery-flow | standard | bdd-specification hoặc tech-docs nếu artifact trước đã tồn tại |
 | brainstorming | standard | spec-driven-development |
 | brainstorming | fast | writing-plans |
 | spec-driven-development | standard (còn `[NEEDS CLARIFICATION]`) | clarify-spec |
@@ -31,6 +32,7 @@ Trả lời chính xác "bước tiếp theo là gì" mà không cần agent t�
 | bdd-specification | standard (dev) | tech-docs |
 | bdd-specification | standard (tester) | qc-automation |
 | tech-docs | standard | writing-plans |
+| design-freeze | standard | qc-automation |
 | writing-plans | standard | spec-analyze |
 | writing-plans | fast | executing-plans (inline) |
 | spec-analyze (0 CRITICAL) | standard | executing-plans |
@@ -51,7 +53,7 @@ Trả lời chính xác "bước tiếp theo là gì" mà không cần agent t�
 | bug-flow | hotfix | debugging → tdd |
 | bug-flow | standard / bug (QC) | Impact Analysis & chốt → update docs (Docs-first) → debugging → tdd → code-review → QC verify |
 | progress-logging | any | tdd (task tiếp theo trong plan) |
-| poteto-mode | any | — (PR chờ người review) |
+| uniclass-mode | any | — (PR chờ người review) |
 | shipping | any | — (done) |
 | sprint-retro | any | — (done) |
 
@@ -79,6 +81,7 @@ Trả lời chính xác "bước tiếp theo là gì" mà không cần agent t�
    - Nếu next = `executing-plans`/`tdd` → BDD spec và writing-plans đã tồn tại chưa? spec-analyze đã 0 CRITICAL chưa (standard)?
    - Mọi bước "đã xong" → có bằng chứng theo `verification-before-completion` chưa?
    - Nếu next = `shipping` → governance-check pass chưa?
+   - Nếu next = `qc-automation` → `design_freeze: true` và `freeze_artifact` trỏ file tồn tại?
    - Nếu next = `shipping` → `dev_selftest: pass` và `qc_status` là `pass` hoặc `na` (`REQUIRE_QC=1` để bắt buộc `pass`)?
 5. **Đề xuất cụ thể** — không chỉ nói tên skill, mà nói rõ:
    - Skill nào cần chạy
@@ -132,3 +135,12 @@ Chỉ ship khi tất cả đều pass:
 - Skill này chỉ navigate — không thực thi bất kỳ task nào.
 - Nếu user chưa rõ track → hỏi trước khi lookup.
 - Nếu `_context.md` có `phase` → ưu tiên dùng để xác định vị trí chính xác hơn.
+# Failure recovery
+
+- State thiếu hoặc mâu thuẫn: không đoán; gọi `work-tracker`/yêu cầu mở `_context.md` đúng work item.
+- Next skill không tồn tại: dừng routing và sửa dangling reference qua `writing-skills`.
+
+# Pressure scenarios
+
+- **“Nói đại bước tiếp theo”:** đọc state + precondition trước khi đề xuất.
+- **“Bỏ qua gate vì task nhỏ”:** chọn fast/hotfix nếu hợp lệ, vẫn nêu gate còn bắt buộc.

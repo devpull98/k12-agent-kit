@@ -45,3 +45,12 @@ Giảm rework downstream bằng cách chốt các điểm mơ hồ **trước** 
 # Output
 - Spec đã cập nhật, có section `## Clarifications`, không còn marker `[NEEDS CLARIFICATION]`
 - State block `_context.md`: `last_skill: clarify-spec`, `next_skill: bdd-specification`, `phase: spec`
+# Failure recovery
+
+- User chưa trả lời: giữ marker và trạng thái blocked; không tự chọn giá trị có tác động.
+- Câu trả lời làm đổi scope: quay `spec-driven-development` để cập nhật Product Brief.
+
+# Pressure scenarios
+
+- **“Bỏ qua clarification vì deadline”:** chuyển fast track chỉ khi user chấp nhận assumption và risk được ghi.
+- **“Hỏi một lần thật dài”:** hỏi tối đa một câu mỗi lượt, có lựa chọn đề xuất.

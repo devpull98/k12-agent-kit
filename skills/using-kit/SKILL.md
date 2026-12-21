@@ -20,7 +20,7 @@ Biến skill từ "gợi ý" thành **quy trình bắt buộc**. Nếu có ≥1%
 User nói "bỏ qua TDD lần này" → làm theo user, ghi lý do vào `_context.md`. Agent tự thấy "không cần TDD" → **không được**.
 
 # Mức tự chủ
-Dòng `Autonomy:` ở đầu phiên. `auto` → có việc cần thực thi thì **luôn** load `poteto-mode` trước (kể cả bug nhỏ) và đi tới commit + PR — bật `auto` nghĩa là user đã yêu cầu commit/push nhánh làm việc; mọi bước hỏi/xin duyệt trong skill được thay theo `_global/autonomy`. Vẫn dừng trước merge, deploy, dữ liệu thật, secret.
+Dòng `Autonomy:` ở đầu phiên. `auto` → có việc cần thực thi thì **luôn** load `uniclass-mode` trước (kể cả bug nhỏ) và đi tới commit + PR — bật `auto` nghĩa là user đã yêu cầu commit/push nhánh làm việc; mọi bước hỏi/xin duyệt trong skill được thay theo `_global/autonomy`. Vẫn dừng trước merge, deploy, dữ liệu thật, secret.
 
 # Steps (trước mỗi phản hồi)
 1. Có work item cho việc này? (branch `<type>/<ID>-…` hoặc `docs/work/INDEX.md`) → đọc `docs/work/<ID>-<slug>/_context.md` TRƯỚC, nối tiếp `next_skill`. Chưa có → `work-tracker` tạo item trước khi làm.
@@ -53,3 +53,17 @@ Dòng `Autonomy:` ở đầu phiên. `auto` → có việc cần thực thi thì
 
 # Output
 - Mỗi task bắt đầu bằng 1 dòng: skill nào đang dùng và vì sao (hoặc "không skill nào khớp — fallback: <lý do>").
+# Inputs
+
+- User request, repo instructions và trạng thái work item đang mở.
+- `router.yaml`, canonical flow và skill/rule liên quan.
+
+# Failure recovery
+
+- Không có route match: fallback quét skill và nêu lý do chọn; không tự bỏ qua bootstrap.
+- Skill/rule bị thiếu: dừng và báo file cần tạo, không bịa convention.
+
+# Pressure scenarios
+
+- **“Chỉ trả lời một câu hỏi, khỏi chọn skill”:** vẫn chọn skill nếu câu hỏi có thể dẫn đến hành động.
+- **“Lần này bỏ gate”:** chọn fast/hotfix đúng rule, không vô hiệu hóa governance.

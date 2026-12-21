@@ -96,17 +96,32 @@ hygiene() {
 
 check_one() {
   local f="$1" fail=0
-  local phase track dev qc
+  local phase track dev qc freeze freeze_artifact
   phase=$(field "$f" phase);       track=$(field "$f" track)
   dev=$(field "$f" dev_selftest);  qc=$(field "$f" qc_status)
+  freeze=$(field "$f" design_freeze); freeze_artifact=$(field "$f" freeze_artifact)
 
   echo "── $f"
   echo "   phase=$phase track=$track | dev_selftest=$dev qc_status=$qc"
   hygiene "$f" || fail=1
 
+  check_freeze() {
+    if [[ "$freeze" != "true" ]]; then
+      echo "   ✗ design_freeze phải là true trước khi vào QC/ship"
+      return 1
+    fi
+    if [[ -z "$freeze_artifact" || ! -f "$(dirname "$f")/$freeze_artifact" ]]; then
+      echo "   ✗ freeze_artifact phải trỏ tới file tồn tại trong work package"
+      return 1
+    fi
+    echo "   ✓ design freeze verified: $freeze_artifact"
+    return 0
+  }
+
   # Chỉ enforce khi package tuyên bố đang/đã tới ship.
   case "$phase" in
     ship|done)
+      check_freeze || fail=1
       [[ "$dev" == "pass" ]] || { echo "   ✗ dev_selftest chưa pass"; fail=1; }
       if [[ "${REQUIRE_QC:-}" == "1" && "${FAST_TRACK:-}" != "1" && "${HOTFIX:-}" != "1" && "$track" != "fast" && "$track" != "hotfix" ]]; then
         [[ "$qc" == "pass" ]] || { echo "   ✗ qc_status chưa pass (REQUIRE_QC=1)"; fail=1; }
@@ -117,6 +132,9 @@ check_one() {
       ;;
     "")
       echo "   ⚠ không tìm thấy state block — _context.md cần cập nhật theo template mới"
+      ;;
+    qc)
+      check_freeze || fail=1
       ;;
     *)
       echo "   … chưa tới ship (phase=$phase) — bỏ qua ship gate"

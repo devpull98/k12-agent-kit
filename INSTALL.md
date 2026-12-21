@@ -98,9 +98,28 @@ gemini extensions install https://github.com/devpull98/k12-agent-kit
 gemini extensions install "<đường-dẫn-tới-thư-mục-kit>"
 ```
 
+### Cách D: Dùng trực tiếp trên Codex
+
+Repo đã có sẵn cấu hình Codex-native:
+
+- `AGENTS.md` ở root được Codex tự động nạp làm chỉ dẫn lâu dài.
+- `.codex/config.toml` bật plugin `uniclass-workflow` theo project.
+- `.claude-plugin/marketplace.json` đăng ký marketplace local tương thích với Codex.
+- `plugin.json` khai báo manifest portable và skill onboarding.
+
+Mở Codex tại đúng thư mục repo này, đánh dấu repo là **trusted**, rồi bắt đầu một conversation mới. Có thể kiểm tra marketplace bằng:
+
+```bash
+codex plugin marketplace list
+```
+
+Nếu plugin chưa xuất hiện sau khi cập nhật file, refresh/restart Codex rồi mở conversation mới. Không cần cài lại plugin global cho cách dùng theo repo này.
+
+Sau khi cài, dùng `uniclass-mode` làm cửa vào chính để agent tự chọn playbook. Prompt cũ `poteto-mode` vẫn được router nhận diện như alias tương thích.
+
 ---
 
-### Cách D: Sao chép thủ công vào Project (Dành cho Cursor, Windsurf, v.v.)
+### Cách E: Sao chép thủ công vào Project (Dành cho Cursor, Windsurf, v.v.)
 *Dùng khi bạn không sử dụng Claude Code CLI toàn cục, hoặc muốn nhúng trực tiếp bộ công cụ vào một repository cụ thể để chạy với các AI IDE khác.*
 
 1. **Sao chép mã nguồn:**

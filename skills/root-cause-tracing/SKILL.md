@@ -28,3 +28,12 @@ Bổ trợ skill debugging khi lỗi xuyên qua nhiều component/lớp gọi �
 # Output
 - Điểm khởi phát lỗi được xác định chính xác (file/hàm/lớp cụ thể)
 - Fix áp dụng tại nguồn, không phải tại nơi phát hiện
+# Failure recovery
+
+- Trace không tiến được: thêm observation ở boundary hoặc yêu cầu log/repro rõ hơn.
+- Nghi ngờ nhiều hệ thống: ghi giả thuyết và owner, không sửa layer đang phát hiện triệu chứng.
+
+# Pressure scenarios
+
+- **“Sửa ngay chỗ stack trace”:** stack trace là điểm phát hiện, chưa chắc là nguồn; trace ngược tiếp.
+- **“Không có thời gian instrument”:** dùng một probe tối thiểu có thể bỏ sau khi xác định root cause.

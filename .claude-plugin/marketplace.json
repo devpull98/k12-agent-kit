@@ -3,7 +3,15 @@
   "plugins": [
     {
       "name": "uniclass-workflow",
-      "source": "./"
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "INSTALLED_BY_DEFAULT",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer tools"
     }
   ],
   "owner": {

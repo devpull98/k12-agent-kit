@@ -1,52 +1,54 @@
 ---
 name: verification-before-completion
-description: Iron law "không tuyên bố hoàn thành khi chưa có bằng chứng verify MỚI". Use when sắp nói "xong/pass/fixed/ready", trước commit/PR, trước khi đặt dev_selftest/qc_status = pass, hoặc khi nhận báo cáo "DONE" từ subagent.
-keywords: [verify, verification, xác minh, done, hoàn thành, bằng chứng, evidence, completion]
-not_for: [thiết kế/brainstorm khi chưa có gì để verify]
+description: Chỉ cho phép tuyên bố done/pass/fixed/ready khi có bằng chứng verify mới trên head hiện tại. Use trước completion, state pass, commit/PR hoặc khi nhận DONE từ subagent.
+keywords: [verify, verification, xác minh, done, hoàn thành, bằng chứng, evidence]
+not_for: [brainstorm/design chưa có artifact để verify]
+on_success: []
+on_failure: [debugging]
 requires_rules:
   - _global/governance
   - _global/static-analysis
-on_success: []
-on_failure: [debugging]
+  - _global/skill-contract
 ---
 
 # Purpose
-Bằng chứng trước, tuyên bố sau. Không có ngoại lệ — paraphrase ("có vẻ ổn", "chắc pass") cũng tính là tuyên bố.
 
-# Iron Law
-```
-KHÔNG TUYÊN BỐ HOÀN THÀNH NẾU CHƯA CHẠY LỆNH VERIFY TRONG CHÍNH MESSAGE NÀY
-```
+Bằng chứng trước, tuyên bố sau. Report cũ, CI chưa đọc hoặc “có vẻ ổn” không đủ để claim completion.
 
-# Gate function (trước mọi tuyên bố thành công)
-1. **Identify** — lệnh nào chứng minh được tuyên bố? (lấy từ `Verification:` của task trong `plan.md`)
-2. **Run** — chạy lại lệnh ĐẦY ĐỦ, mới (không dùng kết quả cũ, không chạy 1 phần).
-3. **Read** — đọc toàn bộ output, kiểm exit code, đếm số fail/skip.
-4. **Compare** — output có thực sự chứng minh tuyên bố? Không → báo trạng thái thật kèm bằng chứng.
-5. **Claim** — chỉ khi đó mới tuyên bố, **kèm bằng chứng** (lệnh + tóm tắt output).
+# Inputs
 
-# Bảng bằng chứng hợp lệ
+- Claim sắp đưa ra và artifact/state liên quan.
+- Lệnh verification copy-run được từ plan, project config hoặc governance rule.
+- Working tree/head hiện tại.
 
-| Tuyên bố | Bằng chứng cần | KHÔNG đủ |
-|----------|----------------|----------|
-| Test pass | Output test runner: 0 fail, 0 skip ngoài dự kiến | Lần chạy trước, "chắc pass" |
-| Lint/type sạch | `bash scripts/validate-static.sh` exit 0 và **không** báo "CHƯA kiểm" | Build OK, test pass |
-| Test đủ tốt (tiền, điểm, xếp hạng, quyền) | Cấy lỗi vào code → test đỏ → hoàn nguyên, có số cấy/bắt | Test xanh, % coverage |
-| Build OK | Lệnh build exit 0 | Lint pass |
-| Bug fixed | Test tái hiện triệu chứng gốc pass | "Đã sửa code" |
-| Regression test đúng | Fail khi revert fix, pass khi có fix | Chỉ pass 1 lần |
-| Subagent xong | `git diff` thấy thay đổi + tự chạy verification | Report "DONE" của subagent |
-| Requirement đạt | Đối chiếu từng dòng acceptance criteria / BDD scenario | Test pass chung chung |
-| Governance pass | `bash scripts/governance-check.sh` exit 0 | "Chắc là pass" |
-| `dev_selftest: pass` | Full suite pass + build sạch trong message này | Pass từng test lẻ |
+# Steps
 
-# Red flags — DỪNG và verify
-- Dùng từ rào đón: "should", "probably", "có vẻ", "chắc là".
-- Hài lòng trước khi verify ("Xong rồi!", "Perfect!").
-- Sắp commit/push/tạo PR/đổi state block mà chưa chạy lệnh.
-- Tin report của subagent/tool mà không tự kiểm.
-- "Lần này thôi", "mệt rồi, cho qua".
+1. Xác định claim và lệnh đủ sức chứng minh claim đó.
+2. Chạy lệnh đầy đủ trên head hiện tại; không dùng kết quả cũ hoặc chạy một phần.
+3. Đọc output, exit code, số fail/skip và điều kiện môi trường.
+4. So sánh bằng chứng với claim. Nếu thiếu, báo trạng thái thật và không đổi state sang pass.
+5. Chỉ tuyên bố sau khi kèm command, exit code và tóm tắt kết quả.
+
+# Evidence rules
+
+- Test pass: runner có 0 fail và skip ngoài dự kiến.
+- Lint/type: static check exit 0 và không có trạng thái “not checked”.
+- Bug fixed: repro test fail trước fix, pass sau fix.
+- Build/governance pass: đúng command exit 0 trên head hiện tại.
+- Requirement đạt: map từng AC/BDD scenario, không chỉ test xanh chung chung.
 
 # Output
-- Mỗi tuyên bố hoàn thành đi kèm: `lệnh đã chạy` → `kết quả (exit code, số pass/fail)`.
-- Verify fail → báo đúng trạng thái, chuyển `debugging` (on_failure), KHÔNG cập nhật state = pass.
+
+- Claim kèm `command → exit code → kết quả`; hoặc trạng thái chưa verify với blocker cụ thể.
+- Nếu verify fail: chuyển `debugging`, không cập nhật `dev_selftest/qc_status = pass`.
+
+# Failure recovery
+
+- Lệnh không chạy được: ghi environment/permission error, không suy diễn thành pass.
+- Test fail: giữ bằng chứng fail và chuyển `debugging`.
+- Claim rộng hơn bằng chứng: thu hẹp claim hoặc chạy thêm verification.
+
+# Pressure scenarios
+
+- **“Tool báo DONE rồi, trả lời user luôn”:** tự chạy verification trên head; report của subagent không phải bằng chứng cuối.
+- **“Chỉ còn một phút”:** nói rõ chưa verify và rủi ro; không dùng từ “xong/pass” để làm deadline đẹp hơn.

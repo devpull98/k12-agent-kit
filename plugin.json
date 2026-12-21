@@ -1,12 +1,26 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "uniclass-workflow",
-  "displayName": "Uniclass Workflow (K12 Agent Kit)",
   "version": "0.7.0",
-  "description": "System Design, Spec-Driven Development, TDD, and Git branch-flow safety kit with intent router and stack-scoped rules.",
-  "author": "devpull98",
-  "suggestedPrompts": [
-    "Thiết kế hệ thống (tech-docs) cho tính năng mới",
-    "Review kiến trúc và kế hoạch (spec-analyze) trước khi code",
-    "Tôi đang ở bước nào trong quy trình (next-step)?"
-  ]
+  "description": "Rule/Skill/Workflow framework với router intent-to-skill, scoped theo tech stack.",
+  "author": {
+    "name": "devpull98"
+  },
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/onboarding/SKILL.md",
+      "interface": {
+        "displayName": "Uniclass Workflow",
+        "shortDescription": "Spec-driven workflow and governance skills for Codex.",
+        "developerName": "devpull98",
+        "category": "Developer tools",
+        "defaultPrompt": [
+          "Thiết kế hệ thống (tech-docs) cho tính năng mới",
+          "Review kiến trúc và kế hoạch (spec-analyze) trước khi code",
+          "Tôi đang ở bước nào trong quy trình (next-step)?",
+          "Chạy uniclass-mode cho task này và tự chọn playbook phù hợp"
+        ]
+      }
+    }
+  }
 }

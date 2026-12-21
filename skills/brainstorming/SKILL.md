@@ -31,3 +31,12 @@ KHÔNG viết code, scaffold, hay gọi skill implement nào cho tới khi thi�
 # Output
 - Thiết kế đã được user duyệt (ghi lại dưới dạng tóm tắt hoặc note, không bắt buộc file riêng nếu spec-driven-development sẽ chốt lại)
 - Danh sách giả định/quyết định đã chốt, sẵn sàng đưa vào spec
+# Failure recovery
+
+- Ý tưởng chưa đủ context: chuyển `product-discovery`; requirement mơ hồ sau brainstorm: chuyển `clarify-spec`.
+- User đổi mục tiêu: chốt lại decision và cập nhật artifact, không tiếp tục theo assumption cũ.
+
+# Pressure scenarios
+
+- **“Code luôn cho nhanh”:** dừng ở decision đủ rõ và xin/ghi approval trước khi scaffold.
+- **“Hỏi hết một lần”:** hỏi từng câu có mục đích; câu chưa cần cho quyết định thì để sau.

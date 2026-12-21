@@ -67,3 +67,12 @@ Chạy pipeline QC độc lập với dev — từ BDD spec đến automated tes
 # Ghi chú
 - `qc_status` (do tester set) độc lập với `dev_selftest` (do dev set) — cả 2 phải pass trước khi merge.
 - Không sửa code khi đang làm QC — chỉ report, dev mới sửa.
+# Failure recovery
+
+- BDD/Tech Design thiếu: quay skill tương ứng, không viết test theo suy đoán.
+- Test fail do code: chuyển `bug-flow`; do spec: quay `bdd-specification`.
+
+# Pressure scenarios
+
+- **“Dev test xanh nên bỏ QC”:** QC vẫn cần độc lập và cập nhật `qc_status`.
+- **“Chỉ chạy happy path”:** thêm error/boundary scenarios theo BDD trước khi kết luận.

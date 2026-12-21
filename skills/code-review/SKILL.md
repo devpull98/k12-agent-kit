@@ -1,73 +1,57 @@
 ---
 name: code-review
-description: Review code qua 2 tầng (spec compliance → 5 trục chất lượng) trước khi merge, kèm quy trình request/receive review. Use when sắp merge PR, hoàn thành 1 task/feature, hoặc nhận feedback review cần phản hồi.
+description: Review diff qua hai tầng: đúng spec trước, chất lượng và rủi ro sau. Use when task sắp merge, PR cần review hoặc cần xử lý feedback review.
 keywords: [review, pull request, pr, code review, merge, feedback]
+not_for: [tìm root cause của bug đang chạy — dùng debugging; deploy — dùng shipping]
 on_success: [qc-automation]
 on_failure: [tdd]
-priority: MEDIUM
-triggers:
-  - IF: Lập trình viên chuẩn bị đẩy mã nguồn hoặc gửi Pull Request (PR) yêu cầu review.
-    THEN: Kích hoạt skill này để đánh giá chất lượng.
 requires_rules:
   - _global/code-navigation
   - _global/static-analysis
   - _global/testing-strategy
-  - _global/codebase-shape
   - _global/security-baseline
   - _global/observability
   - _global/performance-baseline
-  - _global/caching
   - _global/error-handling
   - _global/solid
   - _global/clean-code
+  - _global/skill-contract
   - "{stack}/architecture"
 ---
 
-# Problem
-Review hời hợt bỏ lọt lỗi bảo mật, code bẩn, hoặc lỗi logic nghiêm trọng lên nhánh chính.
+# Purpose
 
-# Rules & Knowledge
+Phát hiện thiếu behavior, regression và rủi ro quality/security/performance trước khi merge; finding phải chỉ được file:line và severity.
 
-## 1. Hai tầng — spec trước, chất lượng sau (Quy tắc)
-*   **IF** Bắt đầu review:
-    *   **THEN** Đọc spec/task (BDD scenario, acceptance criteria) rồi đọc **test trước code**.
-*   **IF** Tầng 1 — Spec compliance: diff thiếu behavior của scenario/AC:
-    *   **THEN** Critical (block merge). Làm thừa ngoài scope (over-build) → Required (bỏ). **Chưa đạt tầng 1 thì không review chất lượng.**
-*   **IF** Tầng 2 — Code quality:
-    *   **THEN** Đánh giá 5 trục: Correctness (edge case, error path) · Readability · Architecture (pattern hiện có, ranh giới module) · Security (`security-baseline`) · Performance (N+1, unbounded fetch).
+# Inputs
 
-*   **IF** Diff đổi hành vi hoặc chữ ký của code dùng chung:
-    *   **THEN** Tìm nơi khác có thể hỏng (caller, JSON trả ra, cột DB, repo khác), nêu **điều kiện khiến thay đổi an toàn** và chạy code/test chứng minh. Không chứng minh được → ghi `chưa chứng minh`.
+- Work item, Product Brief/BDD/Tech Design liên quan.
+- Diff/PR head hiện tại, test và build command.
+- Rules trong `requires_rules` và stack architecture.
 
-*   **IF** Thiếu loại test bắt buộc theo `_global/testing-strategy`, test vẫn xanh khi code bị sửa hỏng, hoặc chép mẫu bị cấm (`_global/codebase-shape`):
-    *   **THEN** Required. Tắt rule lint/type không có lý do → Required.
+# Steps
 
-## 2. Gác cổng an toàn (Quy tắc)
-*   **IF** Nhánh code chưa chạy thành công toàn bộ test suite (`dev_selftest` chưa pass):
-    *   **THEN** Từ chối duyệt (REJECT) PR ngay lập tức.
-*   **IF** Sắp Approve:
-    *   **THEN** Tự chạy test/build trên head (`verification-before-completion`) — không approve dựa vào "CI chắc xanh" hay report của tác giả.
-*   **IF** Phát hiện vi phạm quy tắc toàn cục (như N+1 query, unboxing không an toàn, log/secret bị lộ, God service, use case `new` infra):
-    *   **THEN** Yêu cầu sửa đổi và chỉ ra file:line + rule (`_global/solid.mdc` / `_global/clean-code.mdc` / `{stack}/architecture`).
+1. Xác định base/head và phạm vi diff; đọc artifact nguồn trước khi đọc code.
+2. **Tầng 1 — spec compliance:** map từng FR/SC/AC với code và test. Thiếu hoặc làm thừa ngoài scope là finding block/required.
+3. **Tầng 2 — quality:** kiểm correctness/error path, readability, module boundary/SOLID, security, performance, observability và test quality.
+4. Kiểm tra caller/contract/DB/event khi public signature hoặc behavior thay đổi.
+5. Chạy test/build/static checks trên head; không approve dựa trên report cũ.
+6. Viết report theo severity: `Critical` block merge, `Required`, `Nit`, `Optional`, `FYI`; mỗi finding có evidence và hướng sửa.
+7. Khi nhận feedback: reproduce/đọc code để xác nhận, sửa hoặc phản biện bằng lý do; chạy lại verification sau mỗi sửa.
 
-## 3. Severity & phản hồi (Quy tắc)
-*   **IF** Ghi finding:
-    *   **THEN** Gắn severity: Critical (block) / Required / Nit / Optional / FYI — không để tất cả thành "bắt buộc". Thay đổi cải thiện codebase dù chưa hoàn hảo → Approve, không block vì khác gu.
-*   **IF** Nhận review (receiving):
-    *   **THEN** Đọc hết, diễn giải lại bằng lời mình, verify với code thật trước khi sửa; feedback sai kỹ thuật → phản biện có lý do, không đồng ý hình thức.
-*   **IF** Gửi yêu cầu review (requesting):
-    *   **THEN** Kèm mô tả ngắn, plan/requirement gốc, base/head SHA — không kèm toàn bộ lịch sử session.
+# Output
 
-## Bad vs Good
-*   **Bad (Review chung chung):**
-    "Code trông ổn, đã merge." -> Bỏ lọt lỗi null unboxing gây crash job tuần sau.
-*   **Good (Review chi tiết, chỉ ra lỗi cụ thể kèm luật đối chiếu):**
-    "Yêu cầu sửa đổi tại `CourseService.java#L45`: Đang unbox `totalScore` kiểu `Integer` sang `int` trực tiếp. Cần thêm null check để tránh NPE (vi phạm `rules/_global/error-handling.mdc`)."
+- `Approved` hoặc `Change Requested`.
+- Danh sách finding có `severity`, `file:line`, rule/spec tham chiếu và bằng chứng.
+- Lệnh verify mới và kết quả; nếu chưa chạy được phải ghi `not verified`.
 
-# Checklist
-- [ ] Kiểm tra trạng thái build và test suite của PR.
-- [ ] Quét diff để kiểm tra lỗi bảo mật (hardcoded secrets).
-- [ ] Đối chiếu performance-baseline, error-handling, **SOLID**, **clean-code** (tên/hàm/nest/magic trên **diff**, không audit cả repo).
+# Failure recovery
 
-# Output Expectation
-- PR Review Report chỉ rõ: Trạng thái (Approved / Change Requested) kèm danh sách lỗi chi tiết theo dòng code (file:line).
+- Spec thiếu/mâu thuẫn: quay `bdd-specification`/`tech-docs`, không đoán để approve.
+- Test/build fail: chuyển `tdd` hoặc `debugging`; không hạ severity để merge.
+- Không đủ context: ghi `NEEDS_CONTEXT`, yêu cầu artifact cụ thể.
+
+# Pressure scenarios
+
+- **“PR nhỏ, approve nhanh”:** vẫn kiểm spec trước và chạy verification tối thiểu; nhỏ không miễn gate.
+- **“CI đang xanh nên bỏ qua review”:** CI chỉ là một bằng chứng; review vẫn phải kiểm contract, security và diff.

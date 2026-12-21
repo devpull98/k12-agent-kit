@@ -24,11 +24,13 @@ last_skill: ""          # skill vừa xong
 next_skill: ""          # skill kế (on_success của last_skill)
 dev_selftest: pending   # pending|pass|fail   — dev đặt sau implement (có bằng chứng)
 qc_status: na           # pending|pass|fail|na — mặc định na nếu không chạy làn QC riêng (REQUIRE_QC=1 để bắt buộc pass)
+design_freeze: false    # true chỉ sau khi PO + Tech/Dev + QC approve freeze.md
+freeze_artifact: ""    # path tương đối tới freeze.md trong work package
 ---
 # <ID> — <TITLE>
 
 > **ENTRY POINT** — đọc file này TRƯỚC. Chỉ đọc path liệt kê ở đây.
-> Ship-ready khi: `dev_selftest: pass` **và** `qc_status ∈ {pass, na}` (`scripts/validate-context-state.sh`).
+> Ship-ready khi: `dev_selftest: pass`, `qc_status ∈ {pass, na}` và `design_freeze: true` với `freeze_artifact` tồn tại (`scripts/validate-context-state.sh`).
 
 <!-- Index + state only. Metadata/state nằm trong FRONTMATTER (sửa bằng `work.sh set`).
      Do NOT append recap/changelog/session notes (those go to note.md).

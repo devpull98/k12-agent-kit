@@ -33,3 +33,12 @@ Giảm độ phức tạp của code đã hoạt động đúng, giữ behavior 
 - Code đã đơn giản hóa, mọi test cũ pass không sửa đổi
 - Diff tách riêng khỏi thay đổi feature/bugfix, dễ review
 - Nợ kỹ thuật phát hiện nhưng ngoài scope lần này → log vào `templates/tech-debt-template.md` (backlog), không sửa lan man
+# Failure recovery
+
+- Behavior thay đổi: dừng refactor, quay `tdd`/spec flow.
+- Test thiếu hoặc đỏ: khôi phục behavior và tạo test trước khi tiếp tục.
+
+# Pressure scenarios
+
+- **“Tiện tay refactor khi đang hotfix”:** chỉ sửa code cần cho root cause; tách refactor.
+- **“Ít dòng hơn là tốt hơn”:** ưu tiên readability và boundary, không tối ưu số dòng.

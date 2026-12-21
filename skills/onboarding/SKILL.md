@@ -79,3 +79,12 @@ Tự động hóa hoàn toàn quy trình onboarding của lập trình viên và
 - Git Hooks đã được cài đặt và liên kết (symlinked).
 - File `CLAUDE.md` cấu hình sẵn các lệnh build/test cho Agent.
 - Branch flow: block `git:` trong `project-context.yaml`, `scripts/validate-branch-flow.sh` + 2 workflow CI trong repo, kết quả `audit-branch-flow.sh`, và danh sách việc user cần bật trên GitHub (branch protection, required check, `BACK_MERGE_TOKEN`).
+# Failure recovery
+
+- Không detect được stack: hỏi user, không tự tạo convention.
+- Hook/config hoặc stack rule thiếu: dừng tại gate tương ứng và báo file cần bổ sung.
+
+# Pressure scenarios
+
+- **“Copy kit rồi chạy luôn”:** vẫn phải xác nhận stack, test runner và branch flow.
+- **“Không cần hỏi config”:** ghi giá trị chưa biết là pending, không điền placeholder thành sự thật.

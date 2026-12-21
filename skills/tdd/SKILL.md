@@ -59,3 +59,12 @@ Lỡ viết code trước test? **Xóa code đó**, viết test, rồi viết l�
 - Toàn bộ test pass, không có test bị skip/comment — có bằng chứng (lệnh + output) trong message
 - Diff không vi phạm `_global/solid.mdc` và `_global/clean-code.mdc` — nợ ngoài scope ghi tech-debt + ticket, không im lặng
 - Sau khi 1 task trong plan pass toàn bộ test: gọi tiếp `progress-logging` để ghi vết, không tự coi là xong khi chưa log.
+# Failure recovery
+
+- Test không fail trước implementation: sửa test cho đúng behavior hoặc quay clarification; không giữ code chưa chứng minh.
+- Green fail do logic: chuyển `debugging`; fail do design: `refactoring`/`tech-docs`.
+
+# Pressure scenarios
+
+- **“Task một dòng khỏi test”:** viết test nhỏ nhất cho behavior và chạy RED.
+- **“Test sau cho nhanh”:** không coi pass sau là bằng chứng; quay lại RED.

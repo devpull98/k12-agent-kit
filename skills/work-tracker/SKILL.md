@@ -57,3 +57,12 @@ Mọi việc đều là 1 work item có ID, module, status — để trả lời
 # Output
 - Work item hợp lệ (`validate-work-items.sh` PASS), `INDEX.md` cập nhật
 - Câu trả lời tiến độ/lịch sử kèm lệnh đã chạy (bằng chứng)
+# Failure recovery
+
+- Không có module registry hoặc item ID: tạo/cập nhật registry trước, cấm `NOJIRA`.
+- State mâu thuẫn: giữ evidence, không tự sửa lịch sử; hỏi owner khi cần.
+
+# Pressure scenarios
+
+- **“Task nhỏ không cần work item”:** tạo item tối thiểu để có state và history.
+- **“Ghi recap vào mọi file”:** chỉ cập nhật state/note đúng scope, tránh làm artifact phình.

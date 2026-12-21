@@ -1,0 +1,9 @@
+# Module registry for the kit itself.
+modules:
+  - key: kit
+    prefix: KIT
+    title: "Uniclass Workflow Framework Kit"
+    paths: [skills/, rules/, workflows/, scripts/, templates/]
+    aliases: [framework-kit, uniclass-workflow]
+    spec_dir: docs/specs/modules/kit
+    owner: ""

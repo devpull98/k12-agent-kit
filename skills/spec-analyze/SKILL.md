@@ -63,3 +63,12 @@ CRITICAL: n · HIGH: n · MEDIUM: n · LOW: n
 CRITICAL > 0 → quay về tech-docs / writing-plans sửa trước (on_failure). Không → executing-plans.
 ```
 - State block: `last_skill: spec-analyze`, `next_skill: executing-plans` (hoặc skill sửa lỗi)
+# Failure recovery
+
+- Có CRITICAL: quay artifact gây ra gap (`tech-docs`, `writing-plans`, `bdd-specification` hoặc `clarify-spec`).
+- Không đủ source: ghi `NEEDS_CONTEXT`, không suy diễn architecture.
+
+# Pressure scenarios
+
+- **“Chỉ review nhanh trước code”:** design gap rẻ hơn code gap; giữ read-only gate.
+- **“Plan đã viết rồi nên bỏ qua”:** plan sai vẫn phải quay lại artifact nguồn.

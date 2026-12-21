@@ -109,3 +109,12 @@ Chỉ đọc, không sửa gì. Kiểm: block `git:` trong `project-context.yaml
 
 # Output
 - Nhánh đúng nguồn, PR đúng đích; release chỉ chứa feature đã chốt; `test` đồng bộ với `master`.
+# Failure recovery
+
+- Branch sai hoặc có thay đổi trên branch bảo vệ: dừng và chuyển sang branch hợp lệ; không tự reset.
+- Conflict chưa rõ ownership: tạo nhánh temp, ghi conflict và xin quyết định thay vì resolve mù.
+
+# Pressure scenarios
+
+- **“Push thẳng cho kịp release”:** giữ PR/branch protection; chỉ hướng dẫn người có quyền thực hiện.
+- **“Merge test vào master”:** từ chối hướng merge sai, dùng release/hotfix flow trong rule.

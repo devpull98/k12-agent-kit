@@ -55,3 +55,12 @@ Thiết kế **đúng hệ thống** trước khi viết dòng code đầu tiên
 # Ghi chú
 - Không viết code implementation trong tech-design — chỉ thiết kế, contract và quyết định kỹ thuật.
 - Nếu phát hiện thiếu/mâu thuẫn behavior khi thiết kế → quay lại `bdd-specification`.
+# Failure recovery
+
+- BDD thiếu hoặc mâu thuẫn: quay `bdd-specification`.
+- Không chốt được trade-off: ghi options/risk và hỏi decision owner, không giấu assumption.
+
+# Pressure scenarios
+
+- **“API đơn giản, bỏ failure mode”:** vẫn ghi error, timeout, retry và rollback boundary.
+- **“Code trước design”:** giữ tech design tối thiểu đủ contract để tránh rework.

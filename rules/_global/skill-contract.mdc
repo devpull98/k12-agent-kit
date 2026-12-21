@@ -1,0 +1,22 @@
+# Skill contract
+
+Every `skills/<name>/SKILL.md` is an executable interface for the agent, not a prose essay.
+
+Required frontmatter: `name`, `description`, `keywords`, `not_for`, `on_success`, `on_failure`, and `requires_rules`. `name` must match the folder. `description` must include both the outcome and trigger. `on_success` and `on_failure` may be empty, but must not point to a missing skill.
+
+Required body sections:
+
+1. `# Purpose` — the outcome and boundary.
+2. `# Inputs` — exact artifacts/state needed before execution.
+3. `# Steps` — numbered actions with hard gates and verification.
+4. `# Output` — artifacts, state changes, and evidence.
+5. `# Failure recovery` — what to do when a gate fails.
+6. `# Pressure scenarios` — at least two adversarial examples.
+
+Writing rules:
+
+- Prefer one executable instruction per step; avoid paragraphs that mix intent, action, and verification.
+- Use repository paths and copy-runnable commands where a check is required.
+- Do not duplicate workflow logic or stack conventions; reference `canonical-flow.md` and `requires_rules`.
+- Do not weaken a gate because the user is in a hurry. Choose the smallest safe track (`fast` or `hotfix`) and record the escape hatch.
+- Output must be machine-checkable where possible (`_context.md`, work item state, verification command).

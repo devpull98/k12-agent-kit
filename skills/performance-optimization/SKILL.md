@@ -1,60 +1,48 @@
 ---
 name: performance-optimization
-description: Đo và tối ưu hiệu năng có dữ liệu (baseline → sửa N+1/payload → đo lại), không tối ưu theo cảm tính. Use when có báo cáo chậm, query N+1 nghi ngờ, CPU DB tăng, hoặc trước release feature chịu tải cao.
-keywords: [performance, tối ưu, chậm, n+1, latency, projection, bulk query, cache, caching, hit ratio, json parse]
+description: Đo và tối ưu hiệu năng bằng số liệu baseline → thay đổi nhỏ → đo lại. Use when có báo cáo chậm, N+1, CPU/DB tăng hoặc feature sắp chịu tải cao.
+keywords: [performance, tối ưu, chậm, n+1, latency, query, payload, cache]
+not_for: [bug correctness chưa rõ — dùng debugging]
 on_success: [code-review]
 on_failure: [debugging]
-priority: HIGH
-triggers:
-  - IF: Response time của API vượt ngưỡng p95, CPU DB tăng vọt, hoặc có yêu cầu tối ưu trước release.
-    THEN: Kích hoạt skill này để tối ưu hóa.
 requires_rules:
   - _global/performance-baseline
   - _global/caching
+  - _global/skill-contract
 ---
 
-# Problem
-Tối ưu hóa sớm (premature optimization) làm phức tạp hóa code mà không mang lại hiệu năng thực tế.
+# Purpose
 
-# Rules & Knowledge
+Giảm bottleneck có đo lường, giữ behavior và không biến tối ưu hóa thành thay đổi kiến trúc không cần thiết.
 
-## 1. Đo lường trước (Quy tắc)
-*   **IF** Chưa có số liệu đo lường cụ thể (response time, số lượng query, memory) làm baseline:
-    *   **THEN** Nghiêm cấm tối ưu hóa code theo cảm tính.
+# Inputs
 
-*   **IF** Báo cáo hoặc ra quyết định từ số đo:
-    *   **THEN** Nêu số lần chạy, độ nhiễu và nút thắt (từ profile/counter); loại trừ đo nhầm (lỗi, cache, code không chạy). Độ nhiễu lớn hơn chênh lệch → chưa kết luận.
+- Work item, SLA/target và đường chạy cần tối ưu.
+- Baseline: latency/throughput, số query, CPU/memory hoặc profile tương ứng.
+- Test/benchmark có thể chạy lặp lại.
 
-## 2. Cache và chi phí parse (Quy tắc)
-*   **IF** Hot path đã nằm trong RAM (không còn gọi DB/Redis) mà vẫn chậm/tốn CPU:
-    *   **THEN** Nghi can số 1 là deserialize/map chạy mỗi request. Chuyển sang cache GIÁ TRỊ ĐÃ
-        TRANSFORM, parse 1 lần lúc nạp. Chi tiết: rule `_global/caching`.
-*   **IF** Thêm cache mới cho dữ liệu dùng chung:
-    *   **THEN** Bắt buộc có single-flight, trần số khoá, và counter hit/miss xuất ra metrics.
+# Steps
 
-## 3. Khắc phục N+1 và Heavy Payload (Quy tắc)
-*   **IF** Có truy vấn nằm trong vòng lặp:
-    *   **THEN** Bắt buộc chuyển sang Bulk Query (`IN` clause).
-*   **IF** Chỉ cần lấy 1-2 trường dữ liệu từ Mongo/MySQL:
-    *   **THEN** Bắt buộc sử dụng Projection, nghiêm cấm nạp full Entity/Document.
+1. Ghi target và baseline với số lần chạy, dữ liệu, môi trường và độ nhiễu.
+2. Profile để xác định bottleneck thật; kiểm tra code path có thực sự chạy và cache có làm sai phép đo không.
+3. Chọn một thay đổi nhỏ nhất. Với vòng lặp có query, ưu tiên bulk query; chỉ lấy trường cần dùng thì dùng projection.
+4. Nếu thêm cache: thiết kế key/TTL/invalidation, single-flight, giới hạn key và metric hit/miss trước khi code.
+5. Viết/điều chỉnh benchmark hoặc test bảo vệ behavior và boundary.
+6. Đo lại cùng điều kiện. Chỉ kết luận khi cải thiện vượt nhiễu; nếu không cải thiện thì revert/ghi lại.
+7. Chạy static checks, test liên quan và review diff; ghi số liệu trước/sau vào work item.
 
-## Bad vs Good
-*   **Bad (Query MySQL trong vòng for):**
-    ```java
-    for (Integer id : ids) {
-        Product product = productService.findById(id); // MySQL Query N lần
-    }
-    ```
-*   **Good (Bulk Query + Projection):**
-    ```java
-    List<ContestTypeDto> contests = contestService.findProjectionByIdIn(ids); // 1 Query duy nhất
-    ```
+# Output
 
-# Checklist
-- [ ] Đo đạc baseline hiệu năng (số query, thời gian thực thi) trước khi sửa.
-- [ ] Áp dụng Projection và Bulk query cho các điểm nóng.
-- [ ] Nếu thêm/sửa cache: parse ở write path, có single-flight, có trần khoá, có hit/miss metric.
-- [ ] Đo lại hiệu năng sau khi sửa và so sánh số liệu.
+- Baseline và kết quả sau thay đổi, cùng điều kiện đo.
+- Diff tối thiểu, test/benchmark và rủi ro vận hành (cache, migration, rollback).
 
-# Output Expectation
-- Chỉ số trước/sau cụ thể (ví dụ: MongoDB Query: 12 -> 1, API Latency: 350ms -> 45ms).
+# Failure recovery
+
+- Chưa có baseline: dừng tối ưu và tạo bước đo.
+- Số liệu không lặp lại: giảm nhiễu hoặc giữ nguyên code, không tuyên bố cải thiện.
+- Thay đổi ảnh hưởng behavior: quay về `tdd`/`debugging` và cập nhật scope.
+
+# Pressure scenarios
+
+- **“Release hôm nay, cứ thêm cache”:** chỉ làm nếu có metric, TTL, invalidation và rollback; nếu không, chọn query/payload fix có thể chứng minh.
+- **“Giảm 1 ms theo cảm giác”:** yêu cầu benchmark cùng input và độ nhiễu; không merge khi chưa có chênh lệch đáng tin.

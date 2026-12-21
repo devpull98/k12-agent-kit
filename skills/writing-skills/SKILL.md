@@ -6,6 +6,7 @@ not_for: [viết convention project cụ thể — để vào docs/principles.md
 requires_rules:
   - _global/context-engineering
   - _global/governance
+  - _global/skill-contract
 on_success: [code-review]
 on_failure: []
 ---
@@ -14,6 +15,8 @@ on_failure: []
 Skill là **code cho hành vi agent**: phải có test (pressure scenario) và phải pass gate (`validate-skill-graph.sh`). Viết skill mà không test = ship code không chạy thử.
 
 # Contract bắt buộc
+
+Mẫu chuẩn nằm ở [`templates/skill-template.md`](../../templates/skill-template.md). Rule áp dụng là [`rules/_global/skill-contract.mdc`](../../rules/_global/skill-contract.mdc). Khi sửa skill cũ, giữ nguyên behavior nhưng viết lại theo đúng các section này; không dồn nhiều ý định vào một bước.
 ```yaml
 ---
 name: <trùng tên folder>             # validate-skill-graph kiểm
@@ -40,3 +43,12 @@ on_failure: [debugging]               # skill quay về khi fail
 # Output
 - `skills/<name>/SKILL.md` đúng contract, đã pressure-test (ghi scenario vào PR description)
 - Router + next-step + canonical-flow đồng bộ; `validate-skill-graph.sh` PASS
+# Failure recovery
+
+- Contract/graph fail: sửa frontmatter, route hoặc section trước khi review.
+- Pressure scenario không bảo vệ gate: viết lại scenario rồi chạy lại pressure test.
+
+# Pressure scenarios
+
+- **“Skill dài thì rõ hơn”:** rút về trigger/input/steps/output và link rule thay vì lặp convention.
+- **“Tạo skill mới cho mọi biến thể”:** ưu tiên playbook/route hiện có, chỉ thêm skill khi boundary rõ.

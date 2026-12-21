@@ -44,3 +44,12 @@ Chuyển spec thành plan thực thi được: task nhỏ, có thứ tự theo d
 - `plan.md` có Non-goals + Trade-offs + Task Matrix; mỗi task có Verification copy-run được
 - Checkpoint rõ giữa các phase (mixed)
 - `_context.md` vẫn là index (≤ 90 dòng), có Constraints mirror Non-goals chính
+# Failure recovery
+
+- Spec/tech design thiếu: quay skill tạo artifact đó, không lập plan bằng placeholder.
+- Task vượt giới hạn hoặc verification không cụ thể: cắt lại plan trước khi execute.
+
+# Pressure scenarios
+
+- **“Cứ chia theo layer cho dễ”:** ưu tiên vertical slice và dependency thật.
+- **“Verification sẽ nghĩ sau”:** task chưa có command verify thì chưa sẵn sàng implement.

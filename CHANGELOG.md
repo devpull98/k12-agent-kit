@@ -3,6 +3,16 @@
 Theo dõi thay đổi của kit `uniclass-workflow`. Format theo `templates/changelog-template.md`.
 `sprint-retro` đọc file này để đối chiếu feature ship trong sprint.
 
+## [Unreleased]
+
+- Chuẩn hóa cách viết skill cũ theo skill contract chung: purpose, inputs, steps, output, failure recovery và pressure scenarios; bổ sung template và rule để ngăn format mơ hồ quay lại.
+
+### Added
+- `uniclass-mode`: public orchestration entry point with feature, fast-track, bugfix, hotfix, solo-dev, refactor, performance and QC playbooks; `poteto-mode` remains a router alias only.
+- `po-delivery-flow`: điều phối PRD review/refine, BDD, Tech Design và handoff giữa PO/Dev/QC.
+- `design-freeze`: checkpoint bắt buộc trước QC, có `freeze.md`, approver và impact review.
+- `design_freeze` + `freeze_artifact` trong work item; `validate-context-state.sh` chặn phase `qc` khi chưa freeze.
+
 ## [0.7.0] - 2026-12-09
 
 ### Added

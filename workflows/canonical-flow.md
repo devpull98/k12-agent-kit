@@ -44,6 +44,7 @@ Thứ tự chuẩn (standard track): **Product Brief → BDD → System Design (
 
 ```
 (optional) product-discovery     [Tech Lead/PO — khi onboard/chưa rõ codebase]
+  → po-delivery-flow             [PO — PRD review/refine, ownership, source-of-truth handoff]
   → brainstorming                [PO + Dev — chốt ý định, ngắn gọn nếu yêu cầu đã rõ]
   → spec-driven-development      [PO + Dev — Product Brief; đánh [NEEDS CLARIFICATION] nếu còn mờ]
   → (optional) clarify-spec      [PO + Dev — ≤5 câu hỏi gỡ hết marker]
@@ -53,7 +54,8 @@ Thứ tự chuẩn (standard track): **Product Brief → BDD → System Design (
   → spec-analyze                 [SA/Dev — Architecture & Design Review (read-only), CRITICAL chặn implement]
   → executing-plans              [Dev — mỗi task: tdd → review 2 tầng (spec → quality) → progress-logging]
   → code-review                  [Dev/Lead — cập nhật dev_selftest: pass]
-  → (optional) qc-automation     [Tester — khi có làn QC riêng, cập nhật qc_status: pass]
+  → design-freeze                [PO + Tech/Dev + QC — chốt artifact và QC scope]
+  → (optional) qc-automation     [Tester — chỉ sau design_freeze: true, cập nhật qc_status: pass]
   → shipping                     [Lead/Dev — PR, merge, deploy]
 ```
 

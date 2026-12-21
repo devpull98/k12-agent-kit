@@ -33,3 +33,12 @@ mà không cần tự hỏi lại — tránh mất dấu khi 1 feature có nhi�
 - `note.md` khớp Task Matrix trong plan; Working notes không phình sau task done
 - 1 câu báo cáo: "X/Y task done, đang làm Task <tên>, [không block / block: ...]"
 - `_context.md` / `plan.md` không dài thêm ngoài Status tick + YAML patch
+# Failure recovery
+
+- Task chưa pass verification: không ghi DONE; ghi blocker hoặc chuyển `debugging`.
+- Không có work package: chuyển `work-tracker` tạo item trước khi log.
+
+# Pressure scenarios
+
+- **“Nhớ trong chat là đủ”:** vẫn ghi một dòng vào `note.md` để survive compaction.
+- **“Log cuối sprint một lần”:** log ngay sau task pass, không dồn lại.

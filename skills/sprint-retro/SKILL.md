@@ -30,3 +30,12 @@ cảm tính "sprint này ổn"), dùng cho sprint review/retro của Scrum.
 # Output
 - File `docs/retros/<sprint-id>.md` với velocity, block lặp lại, đề xuất cụ thể
 - Dữ liệu trích từ log thật, không suy diễn cảm tính
+# Failure recovery
+
+- Thiếu progress log: quay `progress-logging`, không bù số liệu bằng cảm nhận.
+- Số liệu mâu thuẫn: nêu discrepancy và nguồn, không làm đẹp velocity.
+
+# Pressure scenarios
+
+- **“Retro chỉ cần cảm nhận”:** mọi kết luận phải link log/work item.
+- **“Không có thời gian tổng hợp”:** dùng template ngắn, nhưng giữ blocker lặp lại và action owner.
