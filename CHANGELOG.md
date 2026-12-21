@@ -5,7 +5,12 @@ Theo dõi thay đổi của kit `uniclass-workflow`. Format theo `templates/chan
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-21
+
 - Chuẩn hóa cách viết skill cũ theo skill contract chung: purpose, inputs, steps, output, failure recovery và pressure scenarios; bổ sung template và rule để ngăn format mơ hồ quay lại.
+- Chuyển orchestration entry point sang `uniclass-mode`, bổ sung playbook PO/Dev/QC, design freeze và solo-dev/hotfix.
+- Thêm Codex-native setup qua `AGENTS.md`, `.codex/config.toml` và plugin manifest portable.
+- Thêm skill contract và pre-commit firewall chặn comment mang tính prompt/AI-slop nhưng vẫn cho phép comment giải thích constraint hợp lệ.
 
 ### Added
 - `uniclass-mode`: public orchestration entry point with feature, fast-track, bugfix, hotfix, solo-dev, refactor, performance and QC playbooks; `poteto-mode` remains a router alias only.

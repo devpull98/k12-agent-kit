@@ -16,6 +16,14 @@ fi
 
 echo "=== Git Pre-Commit Check ==="
 
+if [[ -f scripts/validate-no-agent-instruction-comments.sh ]]; then
+  if ! bash scripts/validate-no-agent-instruction-comments.sh; then
+    echo "❌ ERROR: Agent-instruction comment detected."
+    echo "   Keep legitimate constraint/business comments; move agent instructions to rules/spec/work items."
+    exit 1
+  fi
+fi
+
 # 1. Chốt chặn bảo vệ nhánh: Cấm commit trực tiếp lên master, main, test (và nhánh cấu hình trong project-context.yaml)
 cfg() {
   local v=""

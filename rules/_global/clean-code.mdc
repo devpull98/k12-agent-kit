@@ -15,7 +15,7 @@ Quy tắc đọc/sửa được trên **diff mới**. Không thay SOLID (`_globa
 - **Hàm ngắn, một mức trừu tượng:** ~một màn hình; không mix “lấy HTTP” với “tính due date” trong cùng hàm. Guard clause / early return, không nest 3+ cấp.
 - **Không magic:** số/chuỗi nghiệp vụ (`400`, `"DRAFT"`, TTL) thành hằng/enum đặt tên. Exception: `0`, `1`, `-1` trong loop/index rõ nghĩa.
 - **DRY có não:** lặp policy nghiệp vụ → một chỗ. Không gộp hai luồng “na ná” thành abstraction mơ hồ (Rule of Three: lần 3 mới extract nếu chưa rõ tên).
-- **Comment = vì sao:** bất thường, constraint, trade-off. Xóa code comment-out. Không comment lại đúng những gì identifier đã nói.
+- **Comment phải có giá trị:** cho phép comment giải thích business rule, constraint, compatibility, security, performance hoặc workaround không thể hiện rõ bằng code. Cấm prompt/instruction cho agent, TODO/FIXME/HACK, generated marker, commented-out code và comment lặp lại identifier. Xem `_global/no-agent-instruction-comments.mdc`.
 - **Boy Scout trên diff:** file đã mở thì bỏ dead code, import thừa, biến không dùng trong phạm vi thay đổi.
 
 # Preferred

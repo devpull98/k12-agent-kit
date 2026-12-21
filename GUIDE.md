@@ -8,6 +8,13 @@ Tài liệu này hướng dẫn chi tiết cách vận hành hàng ngày của d
 
 `uniclass-workflow` được thiết kế để định hướng AI agent làm việc theo quy trình **Spec-Driven Design (SDD)**: tuyệt đối không viết code khi chưa có đặc tả nghiệp vụ được duyệt. Đồng thời, bộ công cụ phân tách tri thức làm 3 lớp độc lập để tối ưu hóa Context Budget và tránh tình trạng AI bị ảo tưởng (hallucination):
 
+### Release 0.8.0
+
+- Dùng `uniclass-mode` làm cửa vào chính cho người mới.
+- Dùng `po-delivery-flow` và `design-freeze` cho handoff PO → Dev → QC.
+- Mọi skill tuân theo skill contract: Purpose, Inputs, Steps, Output, Failure recovery, Pressure scenarios.
+- Comment giải thích constraint được phép; comment dạng prompt, TODO/FIXME/HACK, generated marker hoặc commented-out code bị pre-commit chặn.
+
 | Lớp Tri Thức | Câu hỏi giải quyết | Vị trí lưu trữ |
 |---|---|---|
 | **Rule (WHAT)** | Dự án/ngôn ngữ này quy chuẩn viết code như thế nào? | `rules/_global/`, `rules/<stack>/` |
@@ -125,6 +132,7 @@ Dưới đây là danh sách các kỹ năng (skills) được định nghĩa s�
 | `code-review` | Rà soát chất lượng code trước khi merge PR. |
 | `shipping` | Chuẩn bị và deploy release lên môi trường kiểm thử/thực tế. |
 | `writing-skills` | Viết/sửa skill của kit đúng contract + pressure-test. |
+| `no-agent-instruction-comments` | Rule ngăn comment source trở thành chỉ dẫn ngầm cho agent khác. |
 | `work-tracker` | Work item có ID (như GitHub issue): tạo, đổi status, board `docs/work/INDEX.md`, bug đang mở, lịch sử module/feature, migrate package cũ. |
 
 ---
